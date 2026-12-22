@@ -25,9 +25,15 @@ test('the town is heard as it is built', () => {
   for (const s of SOURCES) for (const v of Object.values(levels('your-town', { town: { ...still(g), source: s.id } }))) expect(Number.isFinite(v)).toBe(true);
 });
 
+test('the beat arrives after 1800, and in chapter 4 as the town grows', () => {
+  expect(MOODS[1800].beat).toBe(0); for (const id of ['1900', '1970', 'today', 'good-news', 'made-of']) expect(MOODS[id].beat, id).toBeGreaterThan(0);
+  expect(moodFor('your-town', still(play({ turns: [], source: null })[0])).beat).toBe(0); expect(moodFor('your-town', still(grown('growth'))).beat).toBeGreaterThan(0.8);
+});
+test('every bell note fits the chords around it', () => { for (const [id, m] of Object.entries(MOODS)) { const notes = new Set(m.chords.flat().map((n) => n % 12)); for (const n of m.scale) expect(notes.has(n % 12), `${id} ${n}`).toBe(true); } });
+
 // a stand-in for the browser's audio: any node, any method
 const node = () => new Proxy(function () {}, { get: (t, k) => (k in t ? t[k] : (t[k] = k === 'value' ? 0 : node())), set: (t, k, v) => { t[k] = v; return true; }, apply: () => undefined });
-let made; class Fake { constructor() { made.push(this); this.currentTime = 0; this.sampleRate = 100; this.destination = node(); this.resume = vi.fn(); this.suspend = vi.fn(); for (const k of ['Gain', 'DynamicsCompressor', 'Convolver', 'Oscillator', 'BiquadFilter', 'BufferSource', 'StereoPanner']) this[`create${k}`] = node; } createBuffer(c, n) { return { getChannelData: () => new Float32Array(n) }; } }
+let made; class Fake { constructor() { made.push(this); this.currentTime = 0; this.sampleRate = 100; this.destination = node(); this.resume = vi.fn(); this.suspend = vi.fn(); for (const k of ['Gain', 'DynamicsCompressor', 'Convolver', 'Oscillator', 'BiquadFilter', 'BufferSource', 'StereoPanner', 'Delay']) this[`create${k}`] = node; } createBuffer(c, n) { return { getChannelData: () => new Float32Array(n) }; } }
 beforeEach(() => { made = []; const kept = new Map(); vi.stubGlobal('localStorage', { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) }); vi.useFakeTimers(); });
 const setup = (listen) => { const button = document.createElement('button'); document.body.replaceChildren(button); return [button, createSound({ button, Context: Fake, listen })]; };
 const heard = () => ({ ...hear('1800', { x: 40, rain: 1 }), mood: MOODS[1800] });

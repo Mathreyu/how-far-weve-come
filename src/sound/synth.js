@@ -33,9 +33,13 @@ export function createSynth(ctx, seed = 1) {
   const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; };
   const limit = ctx.createDynamicsCompressor(); limit.threshold.value = -16; limit.ratio.value = 6; limit.connect(ctx.destination);
   const master = gain(0, limit); const world = gain(1, master); const music = gain(MUSIC, master);
+  const wave = (hz, depth, param) => { const o = ctx.createOscillator(); o.frequency.value = hz; o.connect(gain(depth, param)); o.start(); };
   const buffer = (seconds, channels, fill) => { const b = ctx.createBuffer(channels, Math.ceil(seconds * ctx.sampleRate), ctx.sampleRate); for (let c = 0; c < channels; c++) fill(b.getChannelData(c)); return b; };
   // a soft, large room, for the music and for distant calls
   const room = ctx.createConvolver(); room.buffer = buffer(2.8, 2, (d) => { let low = 0; for (let i = 0; i < d.length; i++) { low += ((rand() * 2 - 1) - low) * 0.35; d[i] = low * (1 - i / d.length) ** 3; } }); room.connect(gain(0.5, master));
+  // an old tape: each side of the synths is delayed by a slightly wandering time, which bends the pitch a little
+  const tape = gain(1, music); [[-0.7, 0.31], [0.7, 0.43]].forEach(([side, hz]) => { const d = ctx.createDelay(0.1); d.delayTime.value = 0.022; wave(hz, 0.0022, d.delayTime); wave(hz * 11, 0.00006, d.delayTime); const pan = ctx.createStereoPanner?.(); tape.connect(d); if (pan) { pan.pan.value = side; d.connect(pan); pan.connect(music); } else d.connect(music); });
+  const echo = ctx.createDelay(2); echo.delayTime.value = 0.6; const again = gain(0.42, echo); const dull = ctx.createBiquadFilter(); dull.type = 'lowpass'; dull.frequency.value = 2200; echo.connect(dull); dull.connect(again); dull.connect(gain(0.6, tape));
   const colours = {};
   /** A few seconds of noise whose end runs smoothly into its start. */
   const noise = (colour) => (colours[colour] ??= buffer(6, 1, (d) => {
@@ -54,15 +58,16 @@ export function createSynth(ctx, seed = 1) {
     return level;
   }
   /** A tone that rises and fades, freed when it ends. */
-  function tone(at, { type = 'sine', from, to = from, secs, loud, attack = 0.01, out, wet = 0 }) {
+  function tone(at, { type = 'sine', from, to = from, secs, loud, attack = 0.01, out, wet = 0, wide = 0.6 }) {
     const o = ctx.createOscillator(); const g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(from, at); if (to !== from) o.frequency.exponentialRampToValueAtTime(to, at + secs);
-    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(loud, at + attack); g.gain.exponentialRampToValueAtTime(0.0001, at + secs); g.gain.setValueAtTime(0, at + secs);
-    const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null; let end = g; if (pan) { pan.pan.value = between(-0.6, 0.6); g.connect(pan); end = pan; }
+    g.gain.value = 0; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(loud, at + attack); // silent until it starts, or it clicks
+    g.gain.exponentialRampToValueAtTime(0.0001, at + secs); g.gain.setValueAtTime(0, at + secs);
+    const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null; let end = g; if (pan) { pan.pan.value = between(-wide, wide); g.connect(pan); end = pan; }
     o.connect(g); end.connect(out); if (wet) end.connect(gain(wet, room)); o.start(at); o.stop(at + secs + 0.02); return o;
   }
-  function burst(at, { colour = 'pink', type = 'bandpass', hz, q = 1, secs, loud }) {
+  function burst(at, { colour = 'pink', type = 'bandpass', hz, q = 1, secs, loud, out = world, wet = 0 }) {
     const n = ctx.createBufferSource(); const f = ctx.createBiquadFilter(); const g = ctx.createGain(); n.buffer = noise(colour); f.type = type; f.frequency.value = hz; f.Q.value = q;
-    g.gain.setValueAtTime(loud, at); g.gain.exponentialRampToValueAtTime(0.0001, at + secs); n.connect(f); f.connect(g); g.connect(world); n.start(at, rand() * 5, secs + 0.02);
+    g.gain.value = 0; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(loud, at + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.003 + secs); n.connect(f); f.connect(g); g.connect(out); if (wet) g.connect(gain(wet, room)); n.start(at, rand() * 5, secs + 0.03);
   }
   const PLAY = {
     birds(at, v) { const base = between(2300, 3900); const n = 2 + Math.floor(rand() * 4); const up = rand() < 0.5 ? 1.25 : 0.8; for (let i = 0; i < n; i++) tone(at + i * between(0.11, 0.17), { from: base * between(0.94, 1.06), to: base * up, secs: between(0.06, 0.12), loud: 0.06 * v, out: world, wet: 0.35 }); },
@@ -72,17 +77,28 @@ export function createSynth(ctx, seed = 1) {
     bell(at, v) { for (const [k, l, s] of [[1, 1, 4.5], [2, 0.5, 3.2], [2.4, 0.35, 2.4], [3, 0.2, 1.8]]) tone(at, { from: 262 * k, secs: s, loud: 0.034 * l * v, out: world, wet: 0.5 }); },
     crackle(at, v) { burst(at, { hz: between(1400, 4200), q: 2, secs: between(0.012, 0.05), loud: between(0.05, 0.26) * v }); },
   };
+  /** One bar of music, in eight steps. */
   function musicBar(at) {
-    const chord = mood.chords[bar % mood.chords.length]; const long = mood.pace; bar++;
-    chord.forEach((note, i) => { for (const off of [-3, 3]) {
-      const o = ctx.createOscillator(); const f = ctx.createBiquadFilter(); const g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = hertz(note); o.detune.value = off; f.type = 'lowpass'; f.frequency.value = mood.bright; f.Q.value = 0.3; const loud = i ? 0.022 : 0.03;
-      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(loud, at + long * 0.4); g.gain.setValueAtTime(loud, at + long * 0.75); g.gain.linearRampToValueAtTime(0, at + long * 1.3);
-      o.connect(f); f.connect(g); g.connect(music); g.connect(gain(0.6, room)); o.start(at); o.stop(at + long * 1.3 + 0.05);
-    } });
-    // a plucked tune that wanders up and down the scale, never far at once
-    for (let i = 0; i < 8; i++) { if (rand() > mood.busy * (i % 2 ? 0.7 : 1.3)) continue;
-      lastNote = Math.min(mood.scale.length - 1, Math.max(0, lastNote + Math.round(between(-2.4, 2.4)))); const hz = hertz(mood.scale[lastNote]); const when = at + (i * long) / 8 + between(0, 0.05); const loud = between(0.03, 0.055);
-      tone(when, { from: hz, secs: 2.4, loud, out: music, wet: 0.7 }); tone(when, { from: hz * 2, secs: 0.9, loud: loud * 0.22, out: music, wet: 0.5 });
+    const { pace, bright, beat, busy, scale } = mood; const chord = mood.chords[bar % mood.chords.length]; const [root, ...upper] = chord; const eighth = pace / 8; const lazy = 0.12 * eighth; const step = (i) => at + i * eighth + (i % 2 ? lazy : 0); bar++; echo.delayTime.setTargetAtTime(eighth * 3, at, 0.3);
+    // warm synth chords that open and close like a slow breath
+    const f = ctx.createBiquadFilter(); const g = ctx.createGain(); f.type = 'lowpass'; f.Q.value = 0.8; f.frequency.setValueAtTime(bright * 0.55, at); f.frequency.linearRampToValueAtTime(bright, at + pace * 0.5); f.frequency.linearRampToValueAtTime(bright * 0.5, at + pace * 1.2);
+    g.gain.value = 0; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(0.011, at + pace * 0.22); g.gain.setValueAtTime(0.011, at + pace * 0.85); g.gain.linearRampToValueAtTime(0, at + pace * 1.25); f.connect(g); g.connect(tape); g.connect(gain(0.5, room));
+    for (const note of upper) for (const off of [-9, 8]) { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hertz(note); o.detune.value = off; o.connect(f); o.start(at); o.stop(at + pace * 1.25 + 0.05); }
+    // electric piano: the chord, gently rolled, then a lighter answer
+    const keys = (when, loud) => upper.forEach((note, i) => { const hz = hertz(note); const t = when + i * 0.022; tone(t, { from: hz, secs: 2.2, loud, attack: 0.006, out: tape, wet: 0.35, wide: 0.3 }); tone(t, { from: hz * 2, secs: 1, loud: loud * 0.3, attack: 0.004, out: tape, wide: 0.3 }); tone(t, { from: hz * 7, secs: 0.16, loud: loud * 0.07, attack: 0.002, out: tape, wide: 0.3 }); });
+    keys(step(0), 0.024); if (busy > 0.25) keys(step(rand() < 0.5 ? 3 : 5), 0.013);
+    // round bass, with an octave above so small speakers carry it
+    for (const [i, up, long, v] of [[0, 0, 2.6, 1], [3, 0, 1.6, 0.6 * Math.min(1, beat * 2)], [6, 12, 1.4, 0.5 * beat]]) if (v > 0.05) { const hz = hertz(root + up); const secs = long * eighth * 1.6; tone(step(i), { from: hz, secs, loud: 0.06 * v, attack: 0.03, out: music, wide: 0 }); tone(step(i), { type: 'triangle', from: hz * 2, secs: secs * 0.8, loud: 0.02 * v, attack: 0.03, out: music, wide: 0 }); }
+    // bells that wander up and down the scale and echo away
+    for (let i = 0; i < 8; i++) { if (rand() > busy * (i % 2 ? 1.1 : 0.8)) continue;
+      lastNote = Math.min(scale.length - 1, Math.max(0, lastNote + Math.round(between(-2.4, 2.4)))); const hz = hertz(scale[lastNote]); const loud = between(0.016, 0.03);
+      for (const out of [tape, echo]) { tone(step(i), { from: hz, secs: 1.1, loud, attack: 0.004, out, wet: 0.4 }); tone(step(i), { from: hz * 3, secs: 0.35, loud: loud * 0.16, attack: 0.003, out }); }
+    }
+    // a soft, slow beat, as if heard from the next room
+    if (beat > 0.05) {
+      for (const [i, v] of [[0, 1], [5, 0.55]]) tone(step(i), { from: 125, to: 48, secs: 0.24, loud: 0.12 * v * beat, attack: 0.003, out: music, wide: 0 });
+      for (const i of [2, 6]) { burst(step(i), { hz: 1500, q: 0.6, secs: 0.17, loud: 0.09 * beat, out: music, wet: 0.7 }); tone(step(i), { type: 'triangle', from: 215, to: 170, secs: 0.11, loud: 0.03 * beat, attack: 0.002, out: music, wet: 0.5, wide: 0 }); }
+      for (let i = 0; i < 8; i++) burst(step(i), { type: 'highpass', hz: 6500, q: 0.5, secs: i % 4 === 3 ? 0.11 : 0.045, loud: (i % 2 ? 0.035 : 0.022) * beat, out: music });
     }
   }
   return {

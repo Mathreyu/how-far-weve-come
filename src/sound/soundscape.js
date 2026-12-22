@@ -36,20 +36,22 @@ const HEAR = {
 export function hear(id, view) { const { chops, ...levels } = HEAR[id]?.({ movers: {}, part: () => 1, rain: 0, along: 0, x: 0, ...view }) ?? {}; return { levels, chops }; }
 
 /**
- * Slow, quiet music made as it plays. chords: notes as MIDI numbers, one chord a bar. scale: notes for the plucked tune.
- * pace: seconds in a bar. busy: how often a note is plucked, 0 to 1. bright: tone of the pad, in hertz.
+ * Slow, dreamy music in the style of vaporwave, made as it plays: warm synths with a tape wobble, electric piano, bass, echoing bells and a soft beat.
+ * chords: one a bar as MIDI numbers, the bass note first. scale: notes for the bells.
+ * pace: seconds in a bar. busy: how often a bell plays, 0 to 1. beat: how loud the drums are, 0 to 1. bright: tone of the synths, in hertz.
  */
 export const MOODS = {
-  1800: { chords: [[50, 57, 62, 65], [46, 53, 58, 65], [48, 55, 60, 64], [45, 52, 57, 60]], scale: [62, 65, 67, 69, 72], pace: 9, busy: 0.2, bright: 520 },
-  1900: { chords: [[45, 52, 60, 64], [41, 53, 57, 60], [48, 55, 60, 64], [43, 55, 59, 62]], scale: [60, 62, 64, 67, 69, 72], pace: 8, busy: 0.3, bright: 700 },
-  1970: { chords: [[48, 55, 59, 64], [45, 52, 60, 67], [41, 53, 57, 64], [43, 55, 60, 62]], scale: [64, 67, 69, 72, 74, 76], pace: 7, busy: 0.42, bright: 950 },
-  today: { chords: [[41, 53, 57, 64], [48, 55, 59, 64], [50, 57, 60, 65], [43, 55, 59, 62]], scale: [65, 67, 69, 72, 74, 76], pace: 7.5, busy: 0.42, bright: 950 },
-  'good-news': { chords: [[43, 55, 59, 66], [48, 55, 60, 64], [52, 55, 59, 62], [50, 57, 62, 66]], scale: [67, 69, 71, 74, 76, 79], pace: 6.5, busy: 0.52, bright: 1100 },
-  'made-of': { chords: [[48, 55, 60, 64], [41, 53, 60, 65], [45, 52, 60, 64], [43, 55, 59, 62]], scale: [64, 67, 69, 72, 74], pace: 7.5, busy: 0.38, bright: 850 },
-  'your-town': { chords: [[50, 57, 61, 66], [47, 54, 62, 66], [43, 55, 59, 62], [45, 57, 61, 64]], scale: [66, 69, 71, 74, 76, 78], pace: 7.5, busy: 0.4, bright: 900 },
+  // no beat yet, and the darkest tone: life is hard here
+  1800: { chords: [[38, 57, 60, 64, 65], [46, 57, 62, 65], [41, 57, 60, 64], [48, 55, 62, 64, 69]], scale: [65, 67, 69, 72, 74], pace: 4.4, busy: 0.22, beat: 0, bright: 750 },
+  1900: { chords: [[45, 55, 60, 64, 71], [41, 57, 60, 64], [48, 55, 59, 64], [43, 59, 62, 64, 67]], scale: [64, 67, 69, 72, 74, 76], pace: 3.7, busy: 0.3, beat: 0.45, bright: 1000 },
+  1970: { chords: [[43, 54, 59, 62, 66], [42, 52, 57, 61, 64], [47, 57, 62, 66], [38, 57, 61, 64, 66]], scale: [66, 69, 71, 74, 76, 78], pace: 3.3, busy: 0.4, beat: 0.9, bright: 1400 },
+  today: { chords: [[41, 57, 60, 64, 67], [40, 55, 59, 62, 67], [38, 53, 57, 60, 64], [48, 55, 59, 62, 64]], scale: [67, 69, 72, 74, 76, 79], pace: 3.4, busy: 0.42, beat: 0.9, bright: 1400 },
+  'good-news': { chords: [[46, 57, 62, 65, 69], [45, 55, 60, 64, 67], [38, 57, 60, 64, 65], [48, 58, 62, 65, 67]], scale: [69, 72, 74, 77, 79, 81], pace: 3.2, busy: 0.5, beat: 1, bright: 1600 },
+  'made-of': { chords: [[39, 55, 58, 62, 65], [38, 53, 57, 60, 65], [43, 53, 58, 62, 69], [41, 55, 58, 63, 67]], scale: [67, 70, 72, 74, 77, 79], pace: 3.5, busy: 0.36, beat: 0.8, bright: 1250 },
+  'your-town': { chords: [[43, 59, 62, 66, 69], [42, 57, 61, 64, 69], [40, 55, 59, 62, 66], [45, 55, 59, 62, 66]], scale: [66, 69, 71, 74, 76, 78], pace: 3.5, busy: 0.4, beat: 0.8, bright: 1300 },
 };
-/** Chapter 4's music starts sparse and fills out as the town gets richer. */
+/** Chapter 4's music starts without a beat and fills out as the town gets richer. */
 export function moodFor(id, town) {
   const mood = MOODS[id] ?? MOODS.today; if (id !== 'your-town' || !town) return mood; const k = clamp01((town.income - 2800) / 13000);
-  return { ...mood, busy: 0.22 + 0.32 * k, bright: 620 + 480 * k };
+  return { ...mood, busy: 0.26 + 0.24 * k, beat: clamp01(k * 1.6), bright: 900 + 600 * k };
 }

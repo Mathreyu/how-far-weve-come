@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import * as S from '../art/surfaces.js';
+import { person } from '../art/people.js';
 import { Px } from '../art/px.js';
-import { box, cutout, panel, surface } from '../engine/materials.js';
+import { box, cutout, figure, panel, surface } from '../engine/materials.js';
 import { gableEnd, roof, window_ } from './build.js';
 
 // ---- surfaces
@@ -90,11 +91,14 @@ export function car(kit, style, colour, stripe = null) {
   if (style === 'classic') g.add(box(0.12, 0.13, 1.66, kit.chrome, { x: 2.24, y: 0.42 }), box(0.12, 0.13, 1.66, kit.chrome, { x: -2.24, y: 0.42 }), box(3.6, 0.05, 1.63, kit.chrome, { y: 0.74 }));
   return g;
 }
-export function tractor(kit, colour) {
+/** driver: how the person at the wheel is dressed, or nothing for a parked tractor. */
+export function tractor(kit, colour, driver = null) {
   const g = new THREE.Group(); const red = paint(colour, 'metal');
   g.add(box(2, 0.75, 0.8, red, { x: 0.65, y: 0.75 }), box(0.9, 0.5, 1, red, { x: -0.6, y: 0.8 }), box(0.1, 0.62, 0.7, kit.iron, { x: 1.68, y: 0.8 }), box(0.09, 0.95, 0.09, kit.iron, { x: 0.8, y: 1.5, z: 0.2 }), box(1.4, 0.1, 1.35, red, { x: -0.65, y: 2.5 }));
   for (const [x, z] of [[-1.25, 0.55], [-1.25, -0.55], [-0.05, 0.55], [-0.05, -0.55]]) g.add(box(0.08, 1.25, 0.08, kit.iron, { x, y: 1.28, z }));
-  for (const z of [-0.72, 0.72]) g.add(wheel(kit, 0.8, -0.75, z, 0.36), wheel(kit, 0.42, 1.25, z * 0.85, 0.24)); return g;
+  for (const z of [-0.72, 0.72]) g.add(wheel(kit, 0.8, -0.75, z, 0.36), wheel(kit, 0.42, 1.25, z * 0.85, 0.24));
+  // the body of the tractor hides the driver's legs
+  if (driver) { const d = figure(person({ pose: 'reach', scarf: null, ...driver }), { x: -0.68, y: 0.72 }); d.scale.setScalar(0.88); g.add(d, box(0.07, 0.62, 0.07, kit.iron, { x: -0.12, y: 1.2, z: 0.02 }), box(0.07, 0.34, 0.34, kit.iron, { x: -0.16, y: 1.66, z: 0.02 })); g.userData.driver = d; } return g;
 }
 /** An engine, its tender and coal wagons. x = 0 is the front. */
 export function train(kit) {

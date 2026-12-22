@@ -173,7 +173,7 @@ if (!renderer) {
   const sound = createSound({ button: $('sound'), listen() {
     if (lost || intro.open || document.body.classList.contains('reading')) return null;
     const { min, max } = place.bounds; const id = PLACES[index].id;
-    return { ...hear(id, { x: state.x, along: (state.x - min) / (max - min), rain: place.day.rain, movers: place.movers, part: (key) => place.parts?.get(key)?.at ?? 1, town: townNow }), mood: moodFor(id, townNow) };
+    return { ...hear(id, { x: state.x, along: (state.x - min) / (max - min), rain: place.day.rain, movers: place.movers, people: place.movers.people.filter((p) => p.visible).map((p) => ({ x: p.position.x, child: p.userData.folk === 'child' })), part: (key) => place.parts?.get(key)?.at ?? 1, town: townNow }), mood: moodFor(id, townNow) };
   } });
 
   /** The part of the window the panels leave free, for the view over the town. Glides when a panel changes size. */

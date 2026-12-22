@@ -25,7 +25,7 @@ export function createSound({ button, listen, Context = window.AudioContext ?? w
   function tick(ms) {
     if (!playing || document.hidden) return; since += ms; if (since < 100) return; since = 0;
     const now = listen(); if (!now) { synth.volume(0, 0.5); chops = undefined; return; }
-    synth.volume(1, 2.5); synth.set(now.levels); synth.mood(now.mood); synth.plan(ctx.currentTime + AHEAD);
+    synth.volume(1, 2.5); synth.set(now.levels); synth.mood(now.mood); synth.kids(now.kids ?? 0); synth.plan(ctx.currentTime + AHEAD);
     if (chops !== undefined && now.chops !== undefined && now.chops !== chops) synth.chop(now.levels.axe ?? 0); chops = now.chops;
   }
   show(); return { tick, get playing() { return playing; } };

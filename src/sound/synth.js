@@ -13,7 +13,7 @@ const BEDS = {
   rain: { noise: 'pink', filters: [['highpass', 900, 0.4], ['lowpass', 6500, 0.4]], gain: 0.13, wobble: [[0.13, 0.15]] },
   stream: { noise: 'pink', filters: [['bandpass', 1050, 0.8]], gain: 0.2, wobble: [[2.3, 0.18], [3.7, 0.14], [0.4, 0.15]] },
   gush: { noise: 'pink', filters: [['lowpass', 1300, 0.4]], gain: 0.13, wobble: [[0.5, 0.12]] },
-  fire: { noise: 'brown', filters: [['bandpass', 260, 0.5]], gain: 0.2, wobble: [[1.7, 0.2], [4.1, 0.15]] },
+  fire: { noise: 'brown', filters: [['bandpass', 300, 0.5]], gain: 0.32, wobble: [[1.7, 0.2], [4.1, 0.15]] },
   furnace: { noise: 'brown', filters: [['lowpass', 300, 0.5]], gain: 0.17, wobble: [[0.9, 0.15]] },
   gas: { noise: 'pink', filters: [['bandpass', 3400, 0.6]], gain: 0.055, wobble: [[0.6, 0.1]] },
   cars: { noise: 'brown', filters: [['bandpass', 420, 0.5]], gain: 0.27, wobble: [[0.23, 0.15]] },
@@ -25,7 +25,7 @@ const BEDS = {
   tractor: { tones: [['sawtooth', 58, 0.7], ['sawtooth', 87.5, 0.4]], filters: [['lowpass', 380, 0.7]], gain: 0.06, wobble: [[9.5, 0.55]] },
 };
 // Now and then. every: seconds between them, on average, at full level.
-const CALLS = { birds: { every: 2.6 }, crows: { every: 9 }, sheep: { every: 12 }, crickets: { every: 1.1 }, bell: { every: 11 }, fire: { every: 0.32, play: 'crackle' } };
+const CALLS = { birds: { every: 2.6 }, crows: { every: 9 }, sheep: { every: 5.5 }, crickets: { every: 1.1 }, bell: { every: 11 }, fire: { every: 0.16, play: 'crackle' }, chatter: { every: 1.35 } };
 const hertz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 
 export function createSynth(ctx, seed = 1) {
@@ -69,13 +69,32 @@ export function createSynth(ctx, seed = 1) {
     const n = ctx.createBufferSource(); const f = ctx.createBiquadFilter(); const g = ctx.createGain(); n.buffer = noise(colour); f.type = type; f.frequency.value = hz; f.Q.value = q;
     g.gain.value = 0; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(loud, at + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.003 + secs); n.connect(f); f.connect(g); g.connect(out); if (wet) g.connect(gain(wet, room)); n.start(at, rand() * 5, secs + 0.03);
   }
+  /** A throat: a buzz shaped by two resonances, as in a voice or a bleat. */
+  function voice(at, { hz, to = hz, secs, shapes, loud, attack = 0.03, shake = 0, pan: side = 0, wet = 0.3 }) {
+    const o = ctx.createOscillator(); const g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(hz, at); o.frequency.linearRampToValueAtTime(to, at + secs);
+    g.gain.value = 0; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(loud, at + attack); g.gain.setValueAtTime(loud, at + secs * 0.55); g.gain.linearRampToValueAtTime(0, at + secs);
+    for (const [f, q, v] of shapes) { const b = ctx.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; o.connect(b); b.connect(gain(v, g)); }
+    if (shake) { const w = ctx.createOscillator(); w.frequency.value = 7.5; w.connect(gain(shake, o.frequency)); w.start(at); w.stop(at + secs + 0.02); }
+    let end = g; if (ctx.createStereoPanner) { end = ctx.createStereoPanner(); end.pan.value = side; g.connect(end); } end.connect(world); end.connect(gain(wet, room)); o.start(at); o.stop(at + secs + 0.02);
+  }
+  let kids = 0; let turn = 0;
+  const VOWELS = [[700, 1150], [420, 1900], [320, 2150], [500, 950], [360, 800], [560, 1650]];
   const PLAY = {
+    // one person says something, in no language; the next one answers from the other side
+    chatter(at, v) {
+      const child = rand() < kids; const base = child ? between(290, 350) : turn++ % 2 ? between(185, 225) : between(105, 135); const side = (turn % 2 ? 1 : -1) * between(0.15, 0.5); const n = 3 + Math.floor(rand() * 6); const asks = rand() < 0.3; let t = at;
+      for (let i = 0; i < n; i++) {
+        const [a, b] = VOWELS[Math.floor(rand() * VOWELS.length)]; const k = child ? 1.2 : 1; const secs = between(0.11, 0.2) * (i === n - 1 ? 1.5 : 1); const fall = 1.12 - (0.24 * i) / n + (asks && i === n - 1 ? 0.3 : 0); const hz = base * fall * between(0.95, 1.05);
+        voice(t, { hz, to: hz * (asks && i === n - 1 ? 1.2 : 0.94), secs, shapes: [[a * k, 5, 1], [b * k, 7, 0.5]], loud: 0.36 * v * between(0.7, 1), pan: side }); if (rand() < 0.25) burst(t - 0.03 > at ? t - 0.03 : at, { type: 'highpass', hz: 4200, secs: 0.05, loud: 0.012 * v });
+        t += secs + (rand() < 0.15 ? 0.14 : 0.015);
+      }
+    },
     birds(at, v) { const base = between(2300, 3900); const n = 2 + Math.floor(rand() * 4); const up = rand() < 0.5 ? 1.25 : 0.8; for (let i = 0; i < n; i++) tone(at + i * between(0.11, 0.17), { from: base * between(0.94, 1.06), to: base * up, secs: between(0.06, 0.12), loud: 0.06 * v, out: world, wet: 0.35 }); },
     crows(at, v) { const n = 2 + Math.floor(rand() * 2); for (let i = 0; i < n; i++) { tone(at + i * 0.42, { type: 'sawtooth', from: 620, to: 430, secs: 0.26, loud: 0.028 * v, attack: 0.03, out: world, wet: 0.5 }); burst(at + i * 0.42, { hz: 1300, q: 1.5, secs: 0.24, loud: 0.1 * v }); } },
-    sheep(at, v) { const o = tone(at, { type: 'triangle', from: 430, to: 360, secs: 0.75, loud: 0.05 * v, attack: 0.08, out: world, wet: 0.5 }); const w = ctx.createOscillator(); w.frequency.value = 8; w.connect(gain(26, o.frequency)); w.start(at); w.stop(at + 0.8); },
+    sheep(at, v) { const hz = between(260, 380); for (let i = 0; i < (rand() < 0.35 ? 2 : 1); i++) voice(at + i * 1.15, { hz: hz * 1.08, to: hz * 0.9, secs: between(0.65, 0.95), shapes: [[820, 4, 1], [1900, 6, 0.6]], loud: 0.22 * v, attack: 0.06, shake: 22, pan: between(-0.4, 0.4), wet: 0.5 }); },
     crickets(at, v) { const hz = between(3900, 4500); for (let i = 0; i < 3; i++) tone(at + i * 0.055, { from: hz, secs: 0.045, loud: 0.018 * v, attack: 0.012, out: world }); },
     bell(at, v) { for (const [k, l, s] of [[1, 1, 4.5], [2, 0.5, 3.2], [2.4, 0.35, 2.4], [3, 0.2, 1.8]]) tone(at, { from: 262 * k, secs: s, loud: 0.034 * l * v, out: world, wet: 0.5 }); },
-    crackle(at, v) { burst(at, { hz: between(1400, 4200), q: 2, secs: between(0.012, 0.05), loud: between(0.05, 0.26) * v }); },
+    crackle(at, v) { burst(at, { hz: between(1400, 4200), q: 2, secs: between(0.012, 0.05), loud: between(0.12, 0.6) * v, wet: 0.15 }); if (rand() < 0.14) burst(at + 0.01, { hz: between(500, 900), q: 1.5, secs: 0.09, loud: 0.5 * v, wet: 0.2 }); },
   };
   /** One bar of music, in eight steps. */
   function musicBar(at) {
@@ -108,11 +127,13 @@ export function createSynth(ctx, seed = 1) {
       for (const id of Object.keys(CALLS)) rates[id] = to[id] ?? 0;
     },
     mood(to) { mood = to; },
+    /** The share of children among those talking, 0 to 1. */
+    kids(share) { kids = share; },
     /** Plans the calls and the music that start before a moment. Call it often, a little ahead. */
     plan(until, from = ctx.currentTime) {
       for (const [id, c] of Object.entries(CALLS)) {
         const v = rates[id] ?? 0; if (v < 0.03) { next[id] = null; continue; }
-        next[id] ??= from + rand() * c.every; if (next[id] < from) next[id] = from + rand() * 0.5;
+        next[id] ??= from + rand() * c.every * 0.4; if (next[id] < from) next[id] = from + rand() * 0.5;
         while (next[id] < until) { PLAY[c.play ?? id](next[id], v); next[id] += (c.every * between(0.4, 1.6)) / Math.max(0.25, v); }
       }
       if (!mood) return; if (barAt === null || barAt < from) barAt = from + 0.1;

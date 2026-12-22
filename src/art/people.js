@@ -123,7 +123,7 @@ export function person({ coat = 'blue', legs = 'brown', hat = 'brown', hair = 'h
   if (carry === 'yoke') { p.rect(1, y + 20, 42, 2, 'earth2').rect(1, y + 21, 42, 1, 'earth0'); for (const x of [2, 37]) { p.rect(x + 2, y + 22, 1, 9, 'thatch1').rect(x, y + 31, 6, 7, 'earth2').rect(x, y + 31, 6, 1, 'sky2').rect(x, y + 34, 6, 1, 'stone0').rect(x + 5, y + 32, 1, 6, 'earth0'); } }
   if (stoop) p = bend(p, stoop);
   if (carry === 'sticks') sticks(p, 24, 20);
-  return p.outline('ink');
+  return Object.assign(p.outline('ink'), { folk: 'adult' });
 }
 
 /** Someone sitting or kneeling on the ground, wrapped against the cold. */
@@ -134,7 +134,7 @@ export function huddle({ wrap = 'soot', hood = 'grey', bowl = false, reach = fal
   ell(p, 20, 9, 7, 7.4, R[hood]); ell(p, 23, 11, 4, 4.6, R.skin); p.rect(25, 11, 1, 2, 'ink').rect(24, 14, 2, 1, 'earth2').rect(17, 15, 8, 3, R[hood][0]);
   if (reach) { limb(p, 20, 19, 28, 20, 3, W); p.rect(30, 19, 4, 3, 'earth4'); } else p.rect(22, 21, 5, 3, 'earth4');
   if (bowl) p.rect(29, 28, 8, 3, 'earth2').rect(30, 31, 6, 1, 'earth0').rect(30, 28, 6, 1, 'earth0');
-  return p.outline('ink');
+  return Object.assign(p.outline('ink'), { folk: 'adult' });
 }
 export function crow(peck = false) {
   const p = new Px(17, 13); const y = peck ? 3 : 0; ell(p, 7, 7, 5, 3.2, ['ink', 'night', 'stone0']); p.line(1, 8, 4, 6, 'ink').line(0, 9, 4, 7, 'ink').disc(12, 3 + y * 1.6, 2.2, 'ink').rect(14, 3 + y * 1.6, 2, 1, 'stone1').set(12, 2 + y * 1.6, 'stone2').rect(6, 10, 1, 2, 'stone0').rect(9, 10, 1, 2, 'stone0'); return p;
@@ -151,7 +151,7 @@ export function child({ dress = 'tan', hair = 'blond', ragged = 0, sticksOn = fa
   limb(p, cx - 2, 18, cx - 3, 23, 3, C); p.rect(cx - 3, 24, 3, 2, 'earth4');
   if (ragged) { wear(p, C, ragged, 16, 28); p.rect(cx - 3, 31, 4, 2, 'earth4').rect(cx + 2, 31, 4, 2, 'earth3').set(cx + 4, 12, 'earth3').set(cx + 5, 13, 'earth2'); }
   if (sticksOn) for (let i = 0; i < 9; i++) p.line(cx - 6, 21 + (i % 4), cx + 11, 18 + (i % 5), ['earth0', 'earth2', 'thatch0'][i % 3]);
-  return p.outline('ink');
+  return Object.assign(p.outline('ink'), { folk: 'child' });
 }
 
 export function ox() {

@@ -47,3 +47,12 @@ test('the button turns it off, and that is remembered', () => {
   document.body.click(); expect(s.playing).toBe(false); expect(localStorage.getItem('sound')).toBe('off'); const [, again] = setup(heard); document.body.click(); expect(again.playing).toBe(false); vi.useRealTimers();
 });
 test('without audio support the button is hidden', () => { const button = document.createElement('button'); createSound({ button, listen: heard, Context: null }).tick(100); expect(button.hidden).toBe(true); });
+test('people chat only in company', () => {
+  const at = (...xs) => xs.map((x) => ({ x, child: false })); expect(levels('today', { x: 10, people: at(10) }).chatter).toBe(0); expect(levels('today', { x: 10, people: at(10, 40) }).chatter).toBe(0);
+  const two = levels('today', { x: 10, people: at(9.5, 11) }).chatter; expect(two).toBeGreaterThan(0.5); expect(levels('today', { x: 14, people: at(9.5, 11) }).chatter).toBeLessThan(two);
+  expect(hear('today', { x: 10, people: [{ x: 10, child: true }, { x: 11, child: false }] }).kids).toBe(0.5);
+});
+test('the scenes say where people are, without the visitor or the animals', () => {
+  const place = PLACES[0].create(); const { people } = place.movers; expect(people.length).toBeGreaterThan(8); expect(people.every((p) => ['adult', 'child'].includes(p.userData.folk))).toBe(true); place.update({ x: 20, facing: 1 }, 16, { camX: 20, half: 10 }); expect(people.some((p) => p.position.x === 20)).toBe(false);
+  for (const x of [1.3, 21.5, 44.4]) expect(levels('1800', { x }).sheep).toBe(1); place.dispose();
+});

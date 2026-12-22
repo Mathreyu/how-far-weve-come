@@ -47,7 +47,7 @@ export const createEra1970 = () => createStage({
     // the farm: rows of wheat, a tractor, and sacks of fertilizer
     const rand = rng(70); const wheat = []; for (let r = 0; r < 10; r++) for (let i = 0; i < 118; i++) { const x = FIELD.x0 + 0.2 + i * 0.19 + rand() * 0.07; wheat.push({ x, z: FIELD.z0 + 0.35 + r * 0.645, s: 1.05 + rand() * 0.3, kind: Math.floor(rand() * 3) }); }
     const clear = (s) => !(s.z > -5.9 && s.z < -4.1); scene.add(...B.plants(wheat.filter(clear), ['leaf2', 'leaf3', 'thatch2', 'thatch3']));
-    const rig = place(M.tractor(kit, '#c8452f'), 28, -5); const rigAt = (t) => { const u = ((t / 26 + 0.55) % 2 + 2) % 2; return u < 1 ? 19.5 + u * 18 : 37.5 - (u - 1) * 18; };
+    const rig = place(M.tractor(kit, '#c8452f', { coat: 'leaf', legs: 'brown', hat: 'soot', cap: true }), 28, -5); const rigAt = (t) => { const u = ((t / 26 + 0.55) % 2 + 2) % 2; return u < 1 ? 19.5 + u * 18 : 37.5 - (u - 1) * 18; };
     chimney(0, 2.5, -4.8, 5, 0.5, { colour: '#8d8a88', rise: 1.8, drift: 0.2, at: (t) => rigAt(t) + (((t / 26 + 0.55) % 2 + 2) % 2 < 1 ? 0.8 : -0.8) });
     const sack = surface(S.paint(24, 8, (x, y) => (y === 0 ? 'earth4' : y === 7 ? 'cream' : x > 8 && x < 14 ? 'coral' : S.blend('earth4', 'cream', S.noise(x / 5, y / 3)))));
     for (const [x, y] of [[0, 0], [1, 0], [2, 0], [0.5, 0.36], [1.5, 0.36], [1, 0.72]]) place(box(0.95, 0.35, 0.7, sack, { rz: (x % 1 - 0.25) * 0.05 }), 19 + x, -2.3, y + 0.17);

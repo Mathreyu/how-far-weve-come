@@ -87,7 +87,9 @@ export function createMadeOf() {
         g.add(stack(-2.4, -1.6), stack(-0.7, -1.9));
         const bag = (x, y, z, r = 0) => { const b = box(0.78, 0.34, 0.5, white, { x, y, z, ry: r }); return [b, box(0.8, 0.12, 0.52, teal, { x, y: y + 0.11, z, ry: r })]; };
         part(g, id, 'fertilizer', [-1.4, 0, 1], [...bag(-0.85, 0, 0), ...bag(0, 0, 0.05), ...bag(-0.45, 0.35, 0, 0.1), stack(2.5, -2.9), stack(4.2, -2.6)]);
-        const t = M.tractor(kit, '#b8443a'); part(g, id, 'tractor', [2.2, 0, 0.7], [t]);
+        // the driver sits at the wheel while the tractor runs, and stands beside it when it does not
+        const farmer = { coat: 'denim', legs: 'blue', hat: 'straw', scarf: null, skin: 'skinTan' }; const t = M.tractor(kit, '#b8443a', farmer); const waiting = cast(person(farmer), { x: xOf(id) + SHIFT + 0.6, z: -2.5, flip: true });
+        part(g, id, 'tractor', [2.2, 0, 0.7], [t], (level) => { t.userData.driver.visible = level > 0.9; waiting.visible = level <= 0.9; });
         const barn = place(M.house(kit, { w: 4.6, d: 3.4, h: 2.8, rise: 1.9, wall: M.paint('#a8483c'), roofing: kit.slate, door: 'white', windows: [[1.6, 1.2, 'dark']] }), 24.9, -10.4); barn.rotation.y = -0.12;
         place(B.fence(kit, 7), 16.5, -8.6);
       }

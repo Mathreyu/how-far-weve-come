@@ -1,40 +1,63 @@
 # Rules of the town
 
-Generated from `src/town/`. Run `npm run town` after changing a rule. Results are illustrative, not a forecast.
+Generated from `src/town/`. Run `npm run town` after changing a rule. A village of 1,000 people gets 50 years. Results are illustrative, not a forecast.
 
-## What the four ready-made choices do
+## Three ways to play
 
-| Choice | Hardest year: power / heat / travel / food met (%) | Health, hardest year and after 60 years (today = 100) | Fossil air pollution left | Warming after 60 years | Cost of switching (share of income) | Cost of further warming (share of income) |
+| Order | Children saved | People live to | Income per person | Energy | Warming if a billion people lived like this for 50 years | If switched off: people live to, income |
 |---|---|---|---|---|---|---|
-| Switch off tonight | 43 / 25 / 5 / 25 | 28, then 107 | 0% | 1.5°C | 7.4% | 0.0% to 1% |
-| Rushed | 80 / 48 / 38 / 100 | 87, then 107 | 10% | 1.7°C | 6.7% | 0.2% to 5% |
-| Steady transition | 100 / 100 / 100 / 100 | 100, then 107 | 10% | 2.0°C | 3.3% | 0.5% to 12% |
-| Change nothing | 100 / 100 / 100 / 100 | 100, then 100 | 100% | 2.5°C | 0.0% | 0.9% to 21% |
+| Growth first | 14 | 73 | $19,000 | ×22 | 0.06°C | 70 and $4,900 |
+| Health first, then growth | 57 | 73 | $15,600 | ×15 | 0.02°C | 70 and $4,900 |
+| Health and nothing more | 54 | 72 | $7,600 | ×4 | 0.01°C | 70 and $4,900 |
 
-Warming assumes the whole world makes the same choice. "Steady transition" cuts 90% over 60 years, with replacements arriving at twice the world's pace today. "Rushed" cuts 90% in 10 years at the front-runners' pace.
+At the start people live to 63 and income is $2,800. These examples use gas power.
+
+## What you can build
+
+| Build | Coins | Energy per person | Of which oil or gas burned directly | What it does |
+|---|---|---|---|---|
+| Clean water | 1 | 0.2 MWh | 0 MWh | A quarter fewer child deaths |
+| Clinic with vaccines | 2 | 0.2 MWh | 0 MWh | A quarter fewer child deaths, more once it has power |
+| Fertilizer and seeds | 1 | 1.5 MWh | 1.5 MWh | Bigger harvests, 31% fewer child deaths |
+| Clean stoves | 1 | 0.6 MWh | 0.6 MWh | No more smoky kitchens |
+| School | 1 | 0.1 MWh | 0 MWh | One more year of schooling each decade |
+| Paved road | 2 | 3 MWh | 3 MWh | Higher income, and a way in for a factory |
+| Power station | 3 | 5 MWh | 0 MWh | Higher income, light at night, a better clinic |
+| Fridges and fans | 2 | 3 MWh | 0 MWh | Higher income, easier days |
+| Factory | 3 | 7 MWh | 4.2 MWh | The biggest rise in income |
+
+## Power sources
+
+| Source | Extra coins | Deaths per TWh | Tonnes of CO2 per MWh | Notes |
+|---|---|---|---|---|
+| Coal | 0 | 24.6 | 0.97 | Ready at once, always on. The most pollution. |
+| Gas | 0 | 2.8 | 0.44 | Ready at once, always on. Less pollution than coal. |
+| Hydro | 0 | 1.3 | 0.024 | Clean and always on, but the river is small: a factory would cost 1 more coin. |
+| Nuclear | 1 | 0.03 | 0.006 | Clean and always on. Costs 1 more coin, and is ready 10 years later. |
+| Wind and solar | 1 | 0.04 | 0.03 | Clean. Costs 1 more coin, for batteries or backup. |
 
 ## Measured
 
-- **Power today:** Coal makes 33% of electricity, gas 22%, oil 3% and low-carbon sources 43% (2025). Sources: [Our World in Data: electricity by source](https://ourworldindata.org/grapher/share-elec-by-source).
-- **Heat today:** Fossil fuels supply about 75% of heat (2021, IRENA, read only in a search excerpt). A UN report we read in full says more than three-quarters. Sources: [UN and partners: Tracking SDG7 2025](https://unstats.un.org/unsd/energystats/pubs/documents/sdg_7_2025.pdf); [IRENA: power to heat](https://www.irena.org/Innovation-landscape-for-smart-electrification/Power-to-heat-and-cooling/Status).
-- **Travel today:** Oil supplies about 90% of the energy for transport, gas about 5%, and biofuels and electricity the rest (2022). Sources: [UN Energy Statistics Pocketbook 2025](https://unstats.un.org/unsd/energystats/pubs/documents/2025pb-web.pdf).
-- **Materials today:** About 90% of new plastic is made from fossil raw materials (2024). About 70% of steel comes from furnaces that run mostly on coal, and 29% from electric ones (2024). Sources: [Plastics Europe: the Fast Facts 2025](https://plasticseurope.org/de/wp-content/uploads/sites/3/2025/10/PE_TheFacts_25_digital-A4.pdf); [World Steel in Figures 2025](https://worldsteel.org/wp-content/uploads/World-Steel-in-Figures-2025.pdf).
-- **Fuel or raw material:** About 17% of the world’s oil and 5% of its gas is not burned for energy but made into things (2022). Most of that gas becomes fertilizer. Sources: [UN Energy Statistics Pocketbook 2025](https://unstats.un.org/unsd/energystats/pubs/documents/2025pb-web.pdf).
-- **Food:** Fertilizer feeds about 48% of people. It is made mostly with natural gas, and most of the rest with coal. Sources: [Our World in Data: fertilizer](https://ourworldindata.org/how-many-people-does-synthetic-fertilizer-feed); [IEA: Ammonia Technology Roadmap](https://www.iea.org/reports/ammonia-technology-roadmap/executive-summary).
-- **Replacements: slow:** The world’s own pace. Low-carbon power gained about 0.9 points of share a year (2015 to 2025), modern renewable heat about 0.6 (2019 to 2024, search excerpt only) and electric cars about 0.8 (2024 to 2025). Recycled and plant-based plastic gained about 0.3 (2018 to 2024) and electric steel furnaces about 0.5 (2016 to 2024). For heat, sources differ: a UN report found only about 0.2 points a year from 2012 to 2022. Sources: [Our World in Data: low-carbon electricity](https://ourworldindata.org/grapher/share-electricity-low-carbon); [UN and partners: Tracking SDG7 2025](https://unstats.un.org/unsd/energystats/pubs/documents/sdg_7_2025.pdf); [IEA: renewable heat](https://www.iea.org/reports/renewables-2025/renewable-heat); [Our World in Data: electric share of cars](https://ourworldindata.org/grapher/share-car-stocks-electric); [Plastics Europe: the Fast Facts 2025](https://plasticseurope.org/de/wp-content/uploads/sites/3/2025/10/PE_TheFacts_25_digital-A4.pdf); [World Steel in Figures 2025](https://worldsteel.org/wp-content/uploads/World-Steel-in-Figures-2025.pdf); [World Steel in Figures 2017](https://worldsteel.org/wp-content/uploads/World-Steel-in-Figures-2017.pdf).
-- **Replacements: fast:** The pace of front-runners. Over ten years: 3.6 points a year for power (United Kingdom, 2010 to 2020), 2.1 for heat (Denmark, 2010 to 2020) and 3.3 for cars (Norway, 2015 to 2025). Over shorter periods: 1.2 for plastic (Europe, 2018 to 2024) and 1.7 for steel (Italy, 2016 to 2024). Sources: [Our World in Data: low-carbon electricity](https://ourworldindata.org/grapher/share-electricity-low-carbon); [Eurostat: renewable heating and cooling](https://ec.europa.eu/eurostat/databrowser/view/nrg_ind_ren/default/table); [Our World in Data: electric share of cars](https://ourworldindata.org/grapher/share-car-stocks-electric); [Plastics Europe: the Fast Facts 2025](https://plasticseurope.org/de/wp-content/uploads/sites/3/2025/10/PE_TheFacts_25_digital-A4.pdf); [World Steel in Figures 2025](https://worldsteel.org/wp-content/uploads/World-Steel-in-Figures-2025.pdf); [World Steel in Figures 2017](https://worldsteel.org/wp-content/uploads/World-Steel-in-Figures-2017.pdf).
-- **Cleaner air:** Each unit of energy from coal or oil is linked to far more air pollution deaths than gas: about 25, 18 and 3 deaths per terawatt-hour. These are rates for electricity. Sources: [Our World in Data: safest sources of energy](https://ourworldindata.org/safest-sources-of-energy).
-- **Warming:** If the whole world made the town’s choice, each 1,000 billion tonnes of CO2 would add about 0.45°C (likely range 0.27 to 0.63). We start at 1.43°C and 39 billion tonnes a year. Sources: [Carbon Brief: IPCC sixth assessment](https://www.carbonbrief.org/in-depth-qa-the-ipccs-sixth-assessment-report-on-climate-science/); [Our World in Data: CO2 by source](https://ourworldindata.org/grapher/co2-by-source).
-- **Cost of warming:** Shown as a range, because experts disagree widely: from Lomborg’s 3.6% of income at 4°C to over 20% for each 1°C in Bilal and Känzig. Sources: [Lomborg 2020](https://www.sciencedirect.com/science/article/pii/S0040162520304157); [Bilal and Känzig](https://www.nber.org/papers/w32450).
+- **The village at the start:** It is like the typical country among about 40 that used under 2 MWh of energy per person in 2022: 6% of children die before age 5, schooling lasts 5.6 years and income is about $2,800 a person. The schooling figures are a few years older. Sources: [Our World in Data: energy use per person](https://ourworldindata.org/grapher/per-capita-energy-use); [Our World in Data: child mortality](https://ourworldindata.org/grapher/child-mortality); [Our World in Data: years of schooling](https://ourworldindata.org/grapher/mean-years-of-schooling-long-run); [Our World in Data: income per person](https://ourworldindata.org/grapher/gdp-per-capita-worldbank).
+- **Energy and income:** In 84 low-energy countries from 1990 to 2019, faster growth in energy use went with faster growth in income (correlation 0.69). The fastest third grew their energy use about 4 times and their income about 2.5 times; the slowest third grew income about 1.2 times. The town follows that pattern. It does not prove that energy causes growth: it works in both directions. Sources: [Our World in Data: energy use per person](https://ourworldindata.org/grapher/per-capita-energy-use); [Our World in Data: income per person](https://ourworldindata.org/grapher/gdp-per-capita-worldbank).
+- **Energy and longer lives:** Over the same years, growth in energy use had almost no direct link with longer lives (0.02) or more schooling (0.06). So energy does not improve them by itself here. The things you build do. Sources: [Our World in Data: energy use per person](https://ourworldindata.org/grapher/per-capita-energy-use); [Our World in Data: life expectancy](https://ourworldindata.org/grapher/life-expectancy); [Our World in Data: years of schooling](https://ourworldindata.org/grapher/mean-years-of-schooling-long-run).
+- **How long people live:** It follows from how many children survive, as in 199 countries in 2022. Sources: [Our World in Data: child mortality](https://ourworldindata.org/grapher/child-mortality); [Our World in Data: life expectancy](https://ourworldindata.org/grapher/life-expectancy).
+- **Clean water:** Across 18 trials, treating drinking water cut the odds of a child dying by 25 to 28%. We read the summary, not the full paper. Sources: [Kremer et al.: water treatment and child mortality](https://bfi.uchicago.edu/working-paper/2022-26/).
+- **Fertilizer and better seeds:** A study of 600,000 births estimates that a full Green Revolution would cut infant deaths in Africa by 31%. We read the university’s summary. Sources: [UC San Diego: the Green Revolution](https://today.ucsd.edu/story/green-revolution-saved-over-100-million-infant-lives-in-developing-world-yet-could-go-further).
+- **Vaccines:** Vaccines have directly cut infant deaths by about 40% worldwide over 50 years. Sources: [WHO: 154 million lives saved](https://www.who.int/news/item/24-04-2024-global-immunization-efforts-have-saved-at-least-154-million-lives-over-the-past-50-years).
+- **Kitchen smoke:** Smoke from cooking fires is linked to 2.9 million deaths a year among 2.1 billion people: about 14 a decade for every 1,000. About 309,000 are young children, roughly 6% of all deaths at that age. Sources: [WHO: household air pollution](https://www.who.int/news-room/fact-sheets/detail/household-air-pollution-and-health).
+- **School:** Schooling grew by about 2.7 years in 29 years in 50 low-energy countries. With a school, the town gains 1 year a decade. Sources: [Our World in Data: years of schooling](https://ourworldindata.org/grapher/mean-years-of-schooling-long-run).
+- **Roads:** All-weather roads in rural Ethiopia cut the share of people in poverty by 6.9 percentage points. We read the summary. Sources: [Dercon et al. 2009](https://econpapers.repec.org/RePEc:oup:ajagec:v:91:y:2009:i:4:p:1007-1021).
+- **Power lines alone:** Trials that connected single homes to the grid found few effects within one to four years. Studies of whole regions found gains in income and spending. So power pays off here through what you build with it. Sources: [J-PAL: evidence on electricity access](https://www.povertyactionlab.org/pt-br/print/pdf/node/8136420).
+- **Making electricity:** Deaths from accidents and air pollution per terawatt-hour: coal 24.6, gas 2.8, hydro 1.3, wind 0.04, nuclear 0.03 and solar 0.02. Sources: [Our World in Data: safest sources of energy](https://ourworldindata.org/safest-sources-of-energy).
+- **Materials:** About 90% of new plastic starts as oil or gas, and about 70% of steel comes from furnaces that run mostly on coal (2024). The rest needs electricity. Sources: [Plastics Europe: the Fast Facts 2025](https://plasticseurope.org/de/wp-content/uploads/sites/3/2025/10/PE_TheFacts_25_digital-A4.pdf); [World Steel in Figures 2025](https://worldsteel.org/wp-content/uploads/World-Steel-in-Figures-2025.pdf).
 
 ## Judgements
 
-- **Heat, fuel by fuel:** We split that 75% into gas 35, coal 28 and oil 12. We did not find a measured split.
-- **What materials stand for:** Materials is half plastics and half steel, and counts only new things: whatever already exists stays in use. Plastics stand for everything made from oil: medical supplies, many medicines, clothing fibres, paint, asphalt and lubricants. We count their raw material as oil, although some is gas or coal. Recycling and electric furnaces need power, so they slow down when power is short.
-- **Coal for steel:** We count 17% of coal as raw material for steel. That is our own sum: 780 kg of coal for each tonne of steel from coal furnaces, compared with all coal used. Sources: [World Steel Association: Steel Facts](https://worldsteel.org/wp-content/uploads/SteelFacts_update-June-2026.pdf); [World Steel in Figures 2025](https://worldsteel.org/wp-content/uploads/World-Steel-in-Figures-2025.pdf); [UN Energy Statistics Pocketbook 2025](https://unstats.un.org/unsd/energystats/pubs/documents/2025pb-web.pdf).
-- **Things that need fossil fuels most come first:** The town shares out one supply of each fuel. Fertilizer gets gas or coal first, and plastics and steel get oil and coal first, because they are the hardest to replace. Power, heat and travel share what is left. The last 20% of transport goes to food and emergencies.
-- **Replacements: steady:** Twice the slow pace above, kept up for as long as the town needs. If clean heat really grows as slowly as the UN report found, this is about six times its recent pace.
-- **Cars stand for all transport:** Lorries, ships and planes are harder to switch than cars, so this is generous to the replacements. Clean fertilizer is assumed to grow as fast as clean heat. Electric furnaces run mostly on scrap steel, and we ignore how much scrap there is, which is also generous.
-- **Health:** Full health today is 100. Ending all fossil fuel pollution adds 8, because one study links 5.1 million of about 60 million yearly deaths to it; other estimates run from 1 to 9 million. Shortages take away more: half the food shortage, a quarter each of the heat and power shortages, and a tenth of the materials shortage, because hospitals need supplies. Sources: [Lelieveld et al. 2023, The BMJ](https://www.bmj.com/content/383/bmj-2023-077784); [Our World in Data: deaths per year](https://ourworldindata.org/grapher/number-of-deaths-per-year).
-- **Cost of switching:** A full switch costs 3.7% of income: the middle estimate of a European study, whose models ranged from about 1% to 10%. We double it for the fast pace. Sources: [Knopf et al. 2013](https://publications.pik-potsdam.de/pubman/item/item_18943_1/component/file_18944/6092oa.pdf).
-- **Left out:** The town does not grow or get richer, and it ignores new inventions, other greenhouse gases and wood smoke from people going back to wood fires. It counts oil used for plastics as if it were burned, so warming and pollution come out slightly too high. It leaves out the cost of replacing materials, and the extra cost of backup for wind and solar, which rises as a grid nears zero fossil fuels.
+- **The clinic and electricity:** We give the clinic the full 40% once it has power and 25% before that. About 1 billion people rely on clinics with poor electricity or none, but we found no measured split. Sources: [WHO: electricity in health-care facilities](https://www.who.int/news-room/fact-sheets/detail/electricity-in-health-care-facilities).
+- **Choosing a power source:** The extra coins for nuclear, wind and solar, the 10-year wait for nuclear and the small river are our own choices. Vehicles run on oil, stoves on bottled gas and fertilizer on natural gas, whatever you choose.
+- **Coins:** You get 2 coins a decade, 3 once income passes $6,000 and 4 once it passes $11,000. Unspent coins carry over. The prices, and how much energy each thing uses, are our own choices.
+- **Children saved:** We assume 30 births a year for 1,000 people, and count every child who would have died in the village as it was.
+- **If everyone lived like this:** We multiply the town’s emissions by a billion people for 50 years. Each 1,000 billion tonnes of CO2 adds about 0.45°C (likely range 0.27 to 0.63). Sources: [Carbon Brief: IPCC sixth assessment](https://www.carbonbrief.org/in-depth-qa-the-ipccs-sixth-assessment-report-on-climate-science/).
+- **Switching it all off:** Everything that runs on coal, oil or gas stops, and nothing replaces it. Income and health then settle where the rest of the rules put them. Better seeds keep half of the harvest’s benefit.
+- **A very good run:** A full town uses about 20 times more energy after 50 years. The fastest poor country we checked managed about 15 times, and the typical one about 4. The town also has no wars, epidemics, debt or bad government, and its improvements add up without overlapping.

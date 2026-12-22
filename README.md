@@ -6,8 +6,9 @@ A pixel-art walk through energy, progress and climate. Every fact comes with its
 
 - **Chapter 1, How we got here:** 1800, 1900, 1970 and today.
 - **Chapter 2, The good news:** six exhibits where you guess first, then see the data.
+- **Chapter 3, What it's made of:** take fossil fuels away from a farm, steelworks, building site, kitchen, pantry and hospital, then see how ready the replacements are.
 
-Two more chapters are planned. All facts and sources are in [FACT-SHEET.md](FACT-SHEET.md).
+One more chapter is planned. All facts and sources are in [FACT-SHEET.md](FACT-SHEET.md).
 
 ## Run it
 

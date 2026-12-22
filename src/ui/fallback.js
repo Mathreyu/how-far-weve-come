@@ -1,11 +1,13 @@
 import { factCard } from './factCard.js';
+import { removalFor } from '../data/removals.js';
+import { key, swapList } from './swapCard.js';
 import { guessFor } from '../data/guesses.js';
 import { GAUGES, labelFor, mixParts, mixTitle } from './timeline.js';
 
 const el = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
 
 /** The whole chapter as an ordinary page: for screen readers, old devices, or by choice. */
-export function renderFallback(root, facts, { eras = [], fair = null, notice = '' } = {}) {
+export function renderFallback(root, facts, { eras = [], fair = null, made = null, notice = '' } = {}) {
   const page = el('div', 'text-version');
   const first = el('h2', 'chapter', 'How we got here'); first.id = 'chapter-1'; first.tabIndex = -1;
   page.append(el('p', '', notice || 'The whole walk as a page you can read.'), first);
@@ -26,6 +28,13 @@ export function renderFallback(root, facts, { eras = [], fair = null, notice = '
     section.append(title, el('p', '', 'Try to guess each answer before you read on.'));
     if (fair.still) section.append(Object.assign(el('img', 'still'), { src: fair.still, alt: fair.alt, loading: 'lazy' }));
     for (const id of fair.factIds) { const g = guessFor(id); if (g) section.append(el('p', 'question', g.question)); section.append(factCard(facts.find((f) => f.id === id), 'h3')); }
+    page.append(section);
+  }
+  if (made) {
+    const section = el('section', 'era-text'); const title = el('h2', 'chapter', made.title); title.id = 'chapter-3'; title.tabIndex = -1;
+    section.append(title, el('p', '', 'Where fossil fuels are at work in everyday places, and how ready the replacements are:'), key());
+    if (made.still) section.append(Object.assign(el('img', 'still'), { src: made.still, alt: made.alt, loading: 'lazy' }));
+    for (const id of made.factIds) { const r = removalFor(id); const card = factCard(facts.find((f) => f.id === id), r ? 'h4' : 'h3'); if (r) { section.append(el('h3', 'place-name', r.name)); card.insertBefore(el('p', '', `Without fossil fuels: ${r.without}`), card.querySelector('.catch')); card.insertBefore(swapList(r), card.querySelector('.catch')); } section.append(card); }
     page.append(section);
   }
   const about = el('p', 'about', 'All facts, sources and code are on '); about.append(Object.assign(el('a', '', 'GitHub'), { href: 'https://github.com/Mathreyu/how-far-weve-come' }), '.'); page.append(about);

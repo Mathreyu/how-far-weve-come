@@ -464,7 +464,7 @@
   {
     "id": "fossil-share",
     "chapter": 3,
-    "role": "exhibit",
+    "role": "entrance",
     "claim": "Fossil fuels still supply more than four-fifths of the world's energy.",
     "value": "81-86%, depending on how it is counted",
     "year": "2025",
@@ -505,23 +505,23 @@
     "id": "steel-coal",
     "chapter": 3,
     "role": "building site",
-    "claim": "Coal supplies about three-quarters of the energy and raw material for making steel.",
-    "value": "About 75%",
-    "year": "IEA, 2020 and later",
+    "claim": "Seven-tenths of the world's steel comes from furnaces that run mostly on coal.",
+    "value": "70% coal route, 29% electric",
+    "year": "2024",
     "region": "World",
-    "catch": "Alternatives: available for recycled steel, which already uses electric furnaces (about 29% of output). Making new steel from ore without coal is still scaling up.",
-    "checkedBy": "excerpt",
+    "catch": "Recycled steel already uses electric furnaces. Making new steel from iron ore without coal has only just begun.",
+    "checkedBy": "page",
     "sources": [
-      {
-        "name": "IEA: Iron and Steel",
-        "url": "https://origin.iea.org/reports/iron-and-steel"
-      },
       {
         "name": "World Steel in Figures 2025",
         "url": "https://worldsteel.org/wp-content/uploads/World-Steel-in-Figures-2025.pdf"
+      },
+      {
+        "name": "World Steel Association: energy use",
+        "url": "https://worldsteel.org/wp-content/uploads/Fact-sheet-Energy-use-in-the-steel-industry.pdf"
       }
     ],
-    "checked": "2026-12-21"
+    "checked": "2026-12-22"
   },
   {
     "id": "cement",
@@ -549,23 +549,23 @@
     "id": "plastics-oil",
     "chapter": 3,
     "role": "kitchen",
-    "claim": "Between an eighth and a sixth of the world's oil becomes raw material for plastics and other chemicals.",
-    "value": "12% (2018 report) to about 16% (2023)",
-    "year": "2018 to 2023",
+    "claim": "About an eighth of the world's oil becomes raw material for plastics and other chemicals.",
+    "value": "About 12%, and growing",
+    "year": "2017",
     "region": "World",
-    "catch": "Alternatives: still hard at scale. Oil used as raw material is not burned right away, but plastic waste is a problem of its own.",
-    "checkedBy": "excerpt",
+    "catch": "Oil used as raw material is not burned right away, but plastic waste is a problem of its own: about a fifth of it is not collected or stored properly.",
+    "checkedBy": "page",
     "sources": [
       {
-        "name": "IEA: The Future of Petrochemicals",
-        "url": "https://iea.org/reports/the-future-of-petrochemicals"
+        "name": "The National, reporting the IEA",
+        "url": "https://www.thenationalnews.com/business/energy/rising-use-of-plastics-to-drive-oil-demand-to-2050-says-iea-1.777553"
       },
       {
-        "name": "Polymer Update, reporting IEA Oil 2025",
-        "url": "https://www.polymerupdate.com/News/Details/1398489"
+        "name": "Our World in Data: what happens to plastic waste",
+        "url": "https://ourworldindata.org/grapher/share-plastic-fate"
       }
     ],
-    "checked": "2026-12-21"
+    "checked": "2026-12-22"
   },
   {
     "id": "clean-cooking",
@@ -597,19 +597,19 @@
     "id": "hospital",
     "chapter": 3,
     "role": "hospital",
-    "claim": "Modern hospitals rely on oil for transport, plastics, supplies and the raw materials of many medicines.",
-    "value": "No reliable single percentage found",
-    "year": "2011 study",
+    "claim": "Modern health care relies on oil for transport, plastics, supplies and many medicines.",
+    "value": "Few substitutes, a 2011 study found",
+    "year": "2011",
     "region": "Mainly United States",
-    "catch": "Alternatives: mixed. This uses a small share of oil, so it could continue long after we stop burning oil for fuel.",
-    "checkedBy": "excerpt",
+    "catch": "The study is old, and electric ambulances have arrived since. We found no reliable figure for how much oil hospitals use.",
+    "checkedBy": "page",
     "sources": [
       {
         "name": "Hess et al. 2011, American Journal of Public Health",
-        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3154246"
+        "url": "https://ideas.repec.org/a/aph/ajpbhl/10.2105-ajph.2011.300233_6.html"
       }
     ],
-    "checked": "2026-12-21"
+    "checked": "2026-12-22"
   },
   {
     "id": "air-pollution",

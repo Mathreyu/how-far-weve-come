@@ -172,12 +172,12 @@ Generated from `src/data/facts.json`. Edit that file, then run `npm run facts`.
 - **Checked:** page
 - **Sources:** [Zhao et al. 2021, The Lancet Planetary Health](https://www.thelancet.com/journals/lanplh/article/PIIS2542-5196(21)00081-4/fulltext)
 
-## Chapter 3: What it's made of (planned)
+## Chapter 3: What it's made of
 
 ### Fossil fuels still supply more than four-fifths of the world's energy.
 - **Figure:** 81-86%, depending on how it is counted (2025; World)
 - **The catch:** The higher figure counts heat that engines and power plants waste. Replacing fossil fuels with electric machines needs less total energy.
-- **Use:** exhibit
+- **Use:** entrance
 - **Checked:** data
 - **Sources:** [Our World in Data: fossil share of energy](https://ourworldindata.org/grapher/fossil-fuels-share-energy); [Our World in Data: global energy by source](https://ourworldindata.org/grapher/global-energy-substitution)
 
@@ -188,12 +188,12 @@ Generated from `src/data/facts.json`. Edit that file, then run `npm run facts`.
 - **Checked:** page
 - **Sources:** [IEA: Ammonia Technology Roadmap](https://www.iea.org/reports/ammonia-technology-roadmap/executive-summary)
 
-### Coal supplies about three-quarters of the energy and raw material for making steel.
-- **Figure:** About 75% (IEA, 2020 and later; World)
-- **The catch:** Alternatives: available for recycled steel, which already uses electric furnaces (about 29% of output). Making new steel from ore without coal is still scaling up.
+### Seven-tenths of the world's steel comes from furnaces that run mostly on coal.
+- **Figure:** 70% coal route, 29% electric (2024; World)
+- **The catch:** Recycled steel already uses electric furnaces. Making new steel from iron ore without coal has only just begun.
 - **Use:** building site
-- **Checked:** excerpt
-- **Sources:** [IEA: Iron and Steel](https://origin.iea.org/reports/iron-and-steel); [World Steel in Figures 2025](https://worldsteel.org/wp-content/uploads/World-Steel-in-Figures-2025.pdf)
+- **Checked:** page
+- **Sources:** [World Steel in Figures 2025](https://worldsteel.org/wp-content/uploads/World-Steel-in-Figures-2025.pdf); [World Steel Association: energy use](https://worldsteel.org/wp-content/uploads/Fact-sheet-Energy-use-in-the-steel-industry.pdf)
 
 ### Cement would release CO2 even if its kilns burned no fossil fuel.
 - **Figure:** About half of its emissions come from heating limestone itself (Estimates from 2018 to 2025; World)
@@ -202,12 +202,12 @@ Generated from `src/data/facts.json`. Edit that file, then run `npm run facts`.
 - **Checked:** page
 - **Sources:** [Carbon Brief: why cement emissions matter](https://www.carbonbrief.org/qa-why-cement-emissions-matter-for-climate-change); [IRENA: cement](https://www.irena.org/Decarbonising-hard-to-abate-sectors-with-renewables-Enablers-and-recommendations/Industry-sector/Cement)
 
-### Between an eighth and a sixth of the world's oil becomes raw material for plastics and other chemicals.
-- **Figure:** 12% (2018 report) to about 16% (2023) (2018 to 2023; World)
-- **The catch:** Alternatives: still hard at scale. Oil used as raw material is not burned right away, but plastic waste is a problem of its own.
+### About an eighth of the world's oil becomes raw material for plastics and other chemicals.
+- **Figure:** About 12%, and growing (2017; World)
+- **The catch:** Oil used as raw material is not burned right away, but plastic waste is a problem of its own: about a fifth of it is not collected or stored properly.
 - **Use:** kitchen
-- **Checked:** excerpt
-- **Sources:** [IEA: The Future of Petrochemicals](https://iea.org/reports/the-future-of-petrochemicals); [Polymer Update, reporting IEA Oil 2025](https://www.polymerupdate.com/News/Details/1398489)
+- **Checked:** page
+- **Sources:** [The National, reporting the IEA](https://www.thenationalnews.com/business/energy/rising-use-of-plastics-to-drive-oil-demand-to-2050-says-iea-1.777553); [Our World in Data: what happens to plastic waste](https://ourworldindata.org/grapher/share-plastic-fate)
 
 ### Gas and electric stoves avoid most of the smoke from cooking on wood, dung and coal, which is linked to millions of deaths a year.
 - **Figure:** About 2.9 million deaths a year; 2.1 billion people cook this way (2021 estimate; World)
@@ -216,12 +216,12 @@ Generated from `src/data/facts.json`. Edit that file, then run `npm run facts`.
 - **Checked:** page
 - **Sources:** [WHO: household air pollution](https://www.who.int/en/news-room/fact-sheets/detail/household-air-pollution-and-health); [HAPIN trial, birth weight (NEJM 2022)](https://www.nejm.org/doi/full/10.1056/NEJMoa2206734); [HAPIN trial, infant pneumonia (NEJM 2024)](https://www.nejm.org/doi/full/10.1056/NEJMoa2305681)
 
-### Modern hospitals rely on oil for transport, plastics, supplies and the raw materials of many medicines.
-- **Figure:** No reliable single percentage found (2011 study; Mainly United States)
-- **The catch:** Alternatives: mixed. This uses a small share of oil, so it could continue long after we stop burning oil for fuel.
+### Modern health care relies on oil for transport, plastics, supplies and many medicines.
+- **Figure:** Few substitutes, a 2011 study found (2011; Mainly United States)
+- **The catch:** The study is old, and electric ambulances have arrived since. We found no reliable figure for how much oil hospitals use.
 - **Use:** hospital
-- **Checked:** excerpt
-- **Sources:** [Hess et al. 2011, American Journal of Public Health](https://pmc.ncbi.nlm.nih.gov/articles/PMC3154246)
+- **Checked:** page
+- **Sources:** [Hess et al. 2011, American Journal of Public Health](https://ideas.repec.org/a/aph/ajpbhl/10.2105-ajph.2011.300233_6.html)
 
 ## Chapter 4: Your town (planned)
 

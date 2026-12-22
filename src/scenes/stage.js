@@ -29,7 +29,7 @@ export function createStage({ day: dayList, bounds, stops, start, shaftsAt = [],
   const place = (o, x, z, y = 0) => { o.position.set(x, y, z); scene.add(o); return o; };
   const smoke = []; const puff = texture(S.softPuff());
   /** Smoke from a point. at(time): where a moving chimney was, for trains. */
-  const chimney = (x, y, z, n = 9, size = 0.8, { colour = '#8d8883', rise = 3.6, drift = 1.7, grow = 1.25, thick = 0.62, at = null } = {}) => { for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshLambertMaterial({ map: puff, color: colour, transparent: true, depthWrite: false })); m.userData = { x, y, z, phase: i / n, rise, drift, grow, thick, at }; smoke.push(m); scene.add(m); } };
+  const chimney = (x, y, z, n = 9, size = 0.8, { colour = '#8d8883', rise = 3.6, drift = 1.7, grow = 1.25, thick = 0.62, at = null } = {}) => { const puffs = []; for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshLambertMaterial({ map: puff, color: colour, transparent: true, depthWrite: false })); m.userData = { x, y, z, phase: i / n, rise, drift, grow, thick, at }; smoke.push(m); puffs.push(m); scene.add(m); } return puffs; };
   // people and animals, each with a soft patch of shade underfoot
   const blobArt = S.paint(32, 32, () => 'ink'); for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) blobArt.data[(y * 32 + x) * 4 + 3] = 190 * Math.max(0, 1 - Math.hypot(x - 15.5, y - 15.5) / 16);
   const blob = new THREE.MeshBasicMaterial({ map: texture(blobArt), transparent: true, depthWrite: false });

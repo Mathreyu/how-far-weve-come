@@ -14,10 +14,11 @@ export const halfWidth = (aspect) => Math.tan((FOV * Math.PI) / 360) * cameraDis
 export function createCamera() {
   return new THREE.PerspectiveCamera(FOV, 1, 1, 220);
 }
-export function aimCamera(camera, x, aspect) {
+/** study (0 to 1): on tall phones, steps back and shows the place beside the walker below the card. */
+export function aimCamera(camera, x, aspect, study = 0) {
   if (camera.aspect !== aspect) { camera.aspect = aspect; camera.updateProjectionMatrix(); }
-  camera.position.set(x, PITCH_HEIGHT, cameraDistance(aspect));
-  camera.lookAt(x, LOOK_HEIGHT - (aspect < 0.75 ? 0.95 : 0), 0); // tall phones: lift the street above the display
+  x += 2.5 * study; camera.position.set(x, PITCH_HEIGHT + study, cameraDistance(aspect) + 9 * study);
+  camera.lookAt(x, LOOK_HEIGHT - (aspect < 0.75 ? 0.95 : 0) + 3.1 * study, 0); // tall phones: lift the street above the display
 }
 
 const vertexShader = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';

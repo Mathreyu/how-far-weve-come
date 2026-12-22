@@ -36,7 +36,7 @@ export function answerCard(g, guess, fact) {
 }
 
 /** The end of the chapter: how the guesses compared. */
-export function summaryCard(guesses, onAgain) {
+export function summaryCard(guesses, onNext) {
   const n = tally(guesses); const card = el('article', 'fact summary'); const played = n.close + n.better + n.worse;
   const lead = !played ? 'You have not guessed yet.' : n.better > played / 2 ? 'The world is doing better than you guessed.' : n.worse > played / 2 ? 'You are more hopeful than the data.' : 'You see the world quite clearly.';
   const list = el('ul', 'recap');
@@ -45,9 +45,8 @@ export function summaryCard(guesses, onAgain) {
     li.append(el('span', '', v === undefined ? 'Not visited yet' : v === null ? `${g.source ?? 'Data'} ${g.show(g.answer)}` : `You ${g.show(v)}, ${(g.source ?? 'Data').toLowerCase()} ${g.show(g.answer)}`)); list.append(li);
   }
   card.append(el('h2', 'claim', lead), list, el('p', 'catch', 'There is still work to do: the world is still warming, and most of its energy comes from coal, oil and gas.'));
-  if (onAgain) {
-    const again = el('button', 'main', 'Walk again from 1800', { type: 'button' }); again.addEventListener('click', onAgain);
-    card.append(el('p', '', 'That is the walk so far. More chapters are planned.'), again);
+  if (onNext) {
+    const next = el('button', 'main', 'Next: what it’s made of', { type: 'button' }); next.addEventListener('click', onNext); card.append(next);
   }
   if (played) card.insertBefore(el('p', 'score', `Better news than you guessed: ${n.better}. Close: ${n.close}. Too hopeful: ${n.worse}.`), list);
   return card;

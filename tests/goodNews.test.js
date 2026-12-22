@@ -2,8 +2,10 @@
 import { test, expect, vi } from 'vitest';
 import facts from '../src/data/facts.json';
 import { GUESSES, tally, verdict } from '../src/data/guesses.js';
-import { FAIR, PLACES } from '../src/scenes/places.js';
+import { FAIR, MADE, PLACES } from '../src/scenes/places.js';
 import { answerCard, questionCard, summaryCard } from '../src/ui/guessCard.js';
+import { REMOVALS } from '../src/data/removals.js';
+import { swapSummary } from '../src/ui/swapCard.js';
 import { createTally } from '../src/ui/tally.js';
 import { renderFallback } from '../src/ui/fallback.js';
 import { createInput } from '../src/engine/input.js';
@@ -48,7 +50,6 @@ test('the fair: stops, first frame, reveals and disposal', () => {
   const view = { camX: 2, half: 10, still: false }; expect(() => v.update({ x: v.start, facing: 1 }, -8, view)).not.toThrow();
   v.reveal('crop-yields'); for (let i = 0; i < 30; i++) v.update({ x: 15, facing: 1 }, 100, view); expect(v.exhibits.get('crop-yields').at).toBe(1); expect(v.exhibits.get('worst-case').at).toBe(0);
   v.reveal('worst-case', true); expect(v.exhibits.get('worst-case').at).toBe(1); v.dispose();
-  expect(PLACES.at(-1)).toBe(FAIR);
 });
 test('arrow keys on a slider do not move the walker', () => {
   const canvas = document.createElement('canvas'); const slider = Object.assign(document.createElement('input'), { type: 'range' }); document.body.replaceChildren(canvas, slider); const input = createInput(canvas);
@@ -59,7 +60,7 @@ test('text version includes chapter 2 with its questions and catches', () => {
   const root = document.createElement('div'); renderFallback(root, facts, { fair: FAIR }); for (const id of FAIR.factIds) expect(root.textContent).toContain(fact(id).catch); for (const q of GUESSES) expect(root.textContent).toContain(q.question);
 });
 test('no visitor text uses alarm wording', async () => {
-  const { readFileSync } = await import('node:fs'); const root = document.createElement('div'); renderFallback(root, facts, { eras: PLACES.slice(0, -1), fair: FAIR });
-  const text = [root.textContent, readFileSync('index.html', 'utf8'), summaryCard(new Map(GUESSES.map((q) => [q.factId, q.start]))).textContent, JSON.stringify(facts.map((f) => [f.claim, f.value, f.catch])), GUESSES.map((q) => q.name + q.question).join(' '), PLACES.map((p) => p.hint).join(' ')].join(' ');
+  const { readFileSync } = await import('node:fs'); const root = document.createElement('div'); renderFallback(root, facts, { eras: PLACES.filter((p) => p.chapter === 1), fair: FAIR, made: MADE });
+  const text = [root.textContent, readFileSync('index.html', 'utf8'), summaryCard(new Map(GUESSES.map((q) => [q.factId, q.start]))).textContent, JSON.stringify(facts.map((f) => [f.claim, f.value, f.catch])), GUESSES.map((q) => q.name + q.question).join(' '), PLACES.map((p) => p.hint).join(' '), JSON.stringify(REMOVALS), swapSummary(() => {}).textContent].join(' ');
   expect(text.match(/\b(fear\w*|terrif\w*|catastroph\w*|crisis|crises|emergency|apocalyp\w*|doom\w*|devastat\w*|alarm\w*|deadly|worst|collapse\w*|existential|threat\w*|destroy\w*)\b/gi)).toBeNull();
 });

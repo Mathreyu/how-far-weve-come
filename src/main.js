@@ -8,7 +8,8 @@ import { createInput } from './engine/input.js';
 import { aimCamera, createCamera, createRenderer, halfWidth } from './engine/hdRenderer.js';
 import { crossing, nextTarget } from './engine/journey.js';
 import { ERAS } from './scenes/eras.js';
-import { CHAPTERS, FAIR, PLACES } from './scenes/places.js';
+import { CHAPTERS, FAIR, MADE, PLACES } from './scenes/places.js';
+import { REMOVALS, removalFor } from './data/removals.js';
 import { guessFor } from './data/guesses.js';
 import { createTimeline } from './ui/timeline.js';
 import still1800 from './art/village1800.webp';
@@ -16,8 +17,10 @@ import still1900 from './art/era1900.webp';
 import still1970 from './art/era1970.webp';
 import stillToday from './art/eraToday.webp';
 import stillFair from './art/goodNews.webp';
+import stillMade from './art/madeOf.webp';
 import { answerCard, questionCard, summaryCard } from './ui/guessCard.js';
-import { createTally } from './ui/tally.js';
+import { entranceCard, key as readyKey, swapCard, swapSummary } from './ui/swapCard.js';
+import { createSeen, createTally } from './ui/tally.js';
 import { createOverlay } from './ui/overlay.js';
 import { renderFallback } from './ui/fallback.js';
 
@@ -30,7 +33,7 @@ const toggle = $('toggle');
 
 function showText(notice) {
   document.body.classList.add('reading');
-  if (!textRoot.firstChild || notice) renderFallback(textRoot, facts, { eras: ERAS.map((e, i) => ({ ...e, still: stills[i] })), fair: { ...FAIR, still: stillFair }, notice });
+  if (!textRoot.firstChild || notice) renderFallback(textRoot, facts, { eras: ERAS.map((e, i) => ({ ...e, still: stills[i] })), fair: { ...FAIR, still: stillFair }, made: { ...MADE, still: stillMade }, notice });
   toggle.textContent = 'Back to the walk'; toggle.removeAttribute('aria-label'); $('era').textContent = document.title;
 }
 /** On phones the label shrinks to "Text"; style.css hides .long. */
@@ -51,7 +54,7 @@ if (!renderer) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const buttons = [...document.querySelectorAll('[data-dir]')];
   let state = { x: place.start, facing: 1 };
-  let target = null; let shown; let camX = place.start; let lost = false;
+  let target = null; let shown; let camX = place.start; let lost = false; let study = 0;
 
   const input = createInput(canvas, {
     buttons,
@@ -82,6 +85,7 @@ if (!renderer) {
 
   const hint = $('hint'); const veil = $('veil'); const wait = (ms) => new Promise((done) => setTimeout(done, ms));
   const guesses = new Map(); const tallyBar = createTally($('tally'), facts.find((f) => f.id === 'warming-now').claim);
+  const modes = new Map(); let swap = null; const seenBar = createSeen($('seen'), REMOVALS, readyKey());
   const menuButton = $('chapters'); const menuList = $('chapter-list');
   const openMenu = (open) => { menuList.hidden = !open; menuButton.setAttribute('aria-expanded', String(open)); };
   menuList.append(...CHAPTERS.map((c) => { const li = document.createElement('li'); const b = Object.assign(document.createElement('button'), { type: 'button', textContent: `${c.n}. ${c.title}` }); b.addEventListener('click', () => { openMenu(false); if (document.body.classList.contains('reading')) { const h = $(`chapter-${c.n}`); h.scrollIntoView(); h.focus({ preventScroll: true }); return; } menuButton.focus(); if (PLACES[index].chapter !== c.n) travel(c.at, 1); }); li.append(b); return li; }));
@@ -90,8 +94,8 @@ if (!renderer) {
   addEventListener('pointerdown', (e) => { if (!e.target.closest?.('#menu')) openMenu(false); });
   const timeline = createTimeline($('years'), ERAS, (i) => { if (i !== index) travel(i, 1); });
   function arrive() {
-    const era = PLACES[index]; const fair = era.chapter === 2; document.body.classList.toggle('fair', fair); $('years').hidden = fair; $('tally').hidden = !fair; $('era').textContent = era.title; hint.textContent = index ? era.hint : `${era.hint} Tap the arrows to walk on.`; hint.hidden = false;
-    shown = undefined; overlay.hide(); if (fair) { tallyBar.set(guesses); for (const id of guesses.keys()) place.reveal(id, true); } else timeline.set(index); $('progress').textContent = '';
+    const era = PLACES[index]; const fair = era.chapter === 2; const made = era.chapter === 3; document.body.classList.toggle('fair', fair || made); document.body.classList.toggle('made', made); $('years').hidden = fair || made; $('tally').hidden = !fair; $('seen').hidden = !made; $('era').textContent = era.title; hint.textContent = index ? era.hint : `${era.hint} Tap the arrows to walk on.`; hint.hidden = false;
+    shown = undefined; overlay.hide(); if (fair) { tallyBar.set(guesses); for (const id of guesses.keys()) place.reveal(id, true); } else if (made) { seenBar.set(modes); for (const [id, m] of modes) place.setMode(id, m, true); } else timeline.set(index); $('progress').textContent = '';
   }
   arrive();
   addEventListener('hashchange', () => { const i = PLACES.findIndex((e) => e.id === location.hash.slice(1)); if (i >= 0 && i !== index) travel(i, 1); });
@@ -108,8 +112,15 @@ if (!renderer) {
     arrive(); draw(0); await wait(FADE); veil.classList.remove('on'); busy = false;
   }
   function showStop(key) {
-    if (key === 'summary') return overlay.show(summaryCard(guesses, () => travel(0, 1)));
+    if (key === 'summary') return overlay.show(summaryCard(guesses, () => travel(index + 1, 1)));
+    if (key === 'swaps') return overlay.show(swapSummary(() => travel(0, 1)));
     const fact = facts.find((f) => f.id === key); const g = guessFor(key);
+    if (key === 'fossil-share') return overlay.show(entranceCard(fact));
+    const r = removalFor(key);
+    if (r) {
+      swap = swapCard(r, fact, { mode: modes.get(key), onMode(m) { modes.set(key, m); place.setMode(key, m, reduced.matches); seenBar.set(modes); }, onPart: (id) => place.point(key, id) });
+      return overlay.show(swap);
+    }
     if (!g) overlay.showFact(fact);
     else if (guesses.has(key)) overlay.show(answerCard(g, guesses.get(key), fact));
     else overlay.show(questionCard(g, (guess) => {
@@ -117,6 +128,14 @@ if (!renderer) {
       document.querySelector('#panel [tabindex="-1"]').focus({ preventScroll: true });
     }));
   }
+  // Tapping something in chapter 3 opens it on the card, or walks to it.
+  let pressed = null;
+  canvas.addEventListener('pointerdown', (e) => { pressed = [e.clientX, e.clientY]; });
+  canvas.addEventListener('click', (e) => {
+    if (busy || !place.pick || !pressed || Math.hypot(e.clientX - pressed[0], e.clientY - pressed[1]) > 8) return;
+    const hit = place.pick((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2, camera); if (!hit) return;
+    if (hit.factId === shown && swap) { swap.openPart(hit.id); place.point(hit.factId, hit.id); } else target = place.stops.find((s) => s.factId === hit.factId).x;
+  });
   /** The first and last places have nowhere further to go: say so on the button. */
   function ends() {
     const { min, max } = place.bounds;
@@ -126,9 +145,9 @@ if (!renderer) {
     ends();
     const near = place.stops.find((s) => Math.abs(s.x - state.x) < NEAR);
     document.body.classList.toggle('has-fact', !!near);
-    const key = near && (near.factId ?? 'summary');
+    const key = near && (near.factId ?? near.kind);
     if (key === shown) return;
-    shown = key;
+    shown = key; swap = null; place.point?.();
     if (near) { showStop(key); hint.hidden = true; } else overlay.hide();
     $('progress').textContent = near ? (place.stops.length > 1 ? `Stop ${place.stops.indexOf(near) + 1} of ${place.stops.length}` : 'Stop') : '';
   }
@@ -142,7 +161,7 @@ if (!renderer) {
 
   function draw(dt) {
     place.update(state, dt, { camX, half, still: reduced.matches });
-    aimCamera(camera, camX, renderer.aspect);
+    aimCamera(camera, camX, renderer.aspect, study);
     renderer.render(place.scene, camera, place.look);
   }
   const perf = (window.__perf = { frames: 0, since: performance.now() });
@@ -166,6 +185,7 @@ if (!renderer) {
         const page = Math.min(6, half); const near = place.stops.find((s) => Math.abs(s.x - state.x) < NEAR);
         camX = (near ? near.x : Math.round(state.x / page) * page) - aside;
       } else camX += (state.x - aside + state.facing * 0.5 - camX) * Math.min(1, dt / 420);
+      const goal = swap && innerWidth <= 640 && renderer.aspect < 0.8 ? 1 : 0; study = reduced.matches ? goal : study + (goal - study) * Math.min(1, dt / 350);
       draw(dt);
       renderer.watch(raw);
       present();

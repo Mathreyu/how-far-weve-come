@@ -12,3 +12,12 @@ export function createTally(root, baseline) {
     },
   };
 }
+
+/** Stays on screen in chapter 3: what the labels mean, and which places have been tried. */
+export function createSeen(root, places, key) {
+  const stamps = el('ul', 'stamps'); const count = el('p', 'count'); const row = el('div', 'stamp-row'); row.append(count, stamps); root.replaceChildren(key, row);
+  return { set(seen) {
+    count.textContent = `${seen.size} of ${places.length} tried`;
+    stamps.replaceChildren(...places.map((p) => { const li = el('li', seen.has(p.factId) ? 'close' : 'todo'); li.title = p.name; li.setAttribute('aria-label', `${p.name}: ${seen.has(p.factId) ? 'tried' : 'not yet'}`); return li; }));
+  } };
+}

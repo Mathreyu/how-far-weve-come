@@ -137,7 +137,7 @@ button.main { background: var(--amber); color: var(--ink); box-shadow: none; } b
 @media (min-width: 1100px) { #seen:not([hidden]) { display: flex; gap: 8px; } }
 @media (max-width: 640px), (max-height: 740px) { .made.has-fact #timeline .key { display: none; } }
 @media (max-width: 640px) { .made h1 { flex: 1 1 0; min-width: 0; font-size: 24px; line-height: .9; } .modes button { font-size: 15px; } .story { min-height: 0; } }
-@media (min-width: 641px) and (max-width: 900px) { .modes button { font-size: 15px; } }
+@media (min-width: 641px) and (max-width: 900px) { .modes button { font-size: 15px; } .made h1 { font-size: 4.6vw; line-height: 1; white-space: nowrap; } }
 /* Upright phones: leave half the screen for the scene, so the change is visible. */
 @media (max-width: 640px) {
   #panel:has(.swap) { max-height: 42dvh; } .swap .figure strong { font-size: 19px; }

@@ -185,7 +185,7 @@ if (!renderer) {
         const page = Math.min(6, half); const near = place.stops.find((s) => Math.abs(s.x - state.x) < NEAR);
         camX = (near ? near.x : Math.round(state.x / page) * page) - aside;
       } else camX += (state.x - aside + state.facing * 0.5 - camX) * Math.min(1, dt / 420);
-      const goal = swap && innerWidth <= 640 && renderer.aspect < 0.8 ? 1 : 0; study = reduced.matches ? goal : study + (goal - study) * Math.min(1, dt / 350);
+      const goal = (swap || shown === 'fossil-trend') && innerWidth <= 640 && renderer.aspect < 0.8 ? 1 : 0; study = reduced.matches ? goal : study + (goal - study) * Math.min(1, dt / 350);
       draw(dt);
       renderer.watch(raw);
       present();

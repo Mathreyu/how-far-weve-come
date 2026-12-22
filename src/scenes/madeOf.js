@@ -10,7 +10,8 @@ import { createStage } from './stage.js';
 import { addTerrain, hillAt } from './terrain.js';
 
 const bounds = { min: 1, max: 84 };
-const stops = [{ x: 6, factId: 'fossil-share' }, ...REMOVALS.map((r, i) => ({ x: 17 + i * 10.7, factId: r.factId })), { x: 80.5, kind: 'swaps' }];
+const stops = [{ x: 6, factId: 'fossil-share' }, { x: 11.3, factId: 'fossil-trend' }, ...REMOVALS.map((r, i) => ({ x: 17 + i * 10.7, factId: r.factId })), { x: 80.5, kind: 'swaps' }];
+const xOf = (factId) => stops.find((s) => s.factId === factId).x;
 const AREA = { x: -14, z: -16, w: 116, h: 25 };
 const SHIFT = 3.1; // each place stands to the right of its stop, clear of the panel
 const SECONDS = 1.1; // how long a part takes to fade out or come back
@@ -32,6 +33,9 @@ function ground({ x, z, px, py, base, grain }) {
 }
 const ease = (t) => t * t * (3 - 2 * t);
 const letterH = (p, ink) => { for (const x of [16, 22]) p.rect(x, 3, 3, 9, ink); p.rect(18, 6, 5, 3, ink); };
+
+const SHAPES = { 0: ['111', '101', '101', '101', '111'], 1: ['010', '110', '010', '010', '111'], 2: ['111', '001', '111', '100', '111'], 5: ['111', '100', '111', '001', '111'] };
+const yearSign = (year) => M.sign((p, ink) => [...year].forEach((d, i) => SHAPES[d].forEach((row, y) => [...row].forEach((on, x) => { if (on === '1') p.rect(3 + i * 5 + x, 3 + y, 1, 1, ink); }))), { w: 24, h: 11 });
 
 export function createMadeOf() {
   const parts = new Map(); // `${factId}/${partId}` to { at, goal, show, solid, outline, x, top }
@@ -60,7 +64,7 @@ export function createMadeOf() {
         const area = new THREE.Box3().setFromObject(solid); solid.userData.part = outline.userData.part = { factId, id };
         show(1); parts.set(key, { at: 1, from: 1, goal: 1, t: 1, show, solid, outline, x: (area.min.x + area.max.x) / 2, top: area.max.y, z: area.max.z });
       };
-      const at = (factId) => { const g = new THREE.Group(); place(g, stops.find((s) => s.factId === factId).x + SHIFT, -4.6); g.updateMatrixWorld(true); return g; };
+      const at = (factId) => { const g = new THREE.Group(); place(g, xOf(factId) + SHIFT, -4.6); g.updateMatrixWorld(true); return g; };
       const puffing = (list) => (level) => list.forEach((m, i) => { m.visible = i / list.length < level; });
 
       // the entrance: a hundred tiles of world energy, four fifths of them coal, oil and gas
@@ -69,6 +73,12 @@ export function createMadeOf() {
         g.add(box(6.6, 5.3, 0.3, kit.darkWood, { y: 0.7, z: -0.3 }), box(0.3, 1.2, 0.3, kit.darkWood, { x: -2.8, z: -0.3 }), box(0.3, 1.2, 0.3, kit.darkWood, { x: 2.8, z: -0.3 }));
         for (let i = 0; i < N; i++) g.add(box(0.54, 0.4, 0.16, i < fossil ? soot : i < 97 ? gold : green, { x: -2.79 + (i % 10) * 0.62, y: 0.95 + Math.floor(i / 10) * 0.48, z: -0.07 }));
         g.add(M.heap(kit, 0.9, 0.7, 0.6, -2.3, 0, 1.2)); for (const [x, c] of [[0, blue], [0.75, red], [0.38, dark]]) g.add(cyl(0.34, 0.34, 0.9, c, x, 0, x === 0.38 ? 1.7 : 1.1)); g.add(cyl(0.3, 0.3, 1.1, white, 2.4, 0, 1.2), cyl(0.12, 0.12, 0.2, trim, 2.4, 1.1, 1.2));
+      }
+
+      // the trend: energy in 2015 and in 2025. The dark part grows, but the green part grows faster.
+      {
+        const g = at('fossil-trend'); const soot = flat('#6a6578'); const green = flat('#7fbf6a'); g.add(box(3.4, 0.22, 1.7, kit.paleWood));
+        for (const [x, fossil, low, year] of [[-0.8, 2.5, 0.305, '2015'], [0.8, 2.77, 0.442, '2025']]) { g.add(box(1.15, fossil, 1, soot, { x, y: 0.22 }), box(1.15, low, 1, green, { x, y: 0.22 + fossil })); g.add(panel(cutout(yearSign(year)), { x, y: 0.55, z: 0.52, scale: 0.9 })); }
       }
 
       // the farm
@@ -86,7 +96,7 @@ export function createMadeOf() {
       {
         const id = 'steel-coal'; const g = at(id); const furnace = [box(3, 0.5, 2.4, kit.stone), cyl(0.95, 1.15, 1.5, rust, 0, 0.5), cyl(1.15, 0.95, 0.9, rust, 0, 2), cyl(0.6, 1.15, 2.6, rust, 0, 2.9), cyl(0.42, 0.42, 0.7, dark, 0, 5.5), box(0.7, 0.55, 0.3, fire, { y: 0.75, z: 1.02 }), box(0.5, 0.06, 1.1, fire, { y: 0.48, z: 1.6 }), box(0.3, 5.6, 0.3, dark, { x: -1.35, z: -0.4 }), box(1.2, 0.2, 0.3, dark, { x: -0.8, y: 5.4, z: -0.4 }), M.heap(kit, 0.75, 0.6, 0.55, 1.9, 0, 0.7)];
         for (const y of [1.6, 2.9, 4]) furnace.push(cyl(1.22 - (y > 3 ? 0.25 : 0), 1.22 - (y > 3 ? 0.25 : 0), 0.12, dark, 0, y));
-        const smoke = chimney(stops[2].x + SHIFT - 1.5, 6.2, -5, 8, 1, { colour: '#b9b2b0', rise: 3.4, drift: 2.4, grow: 1.7, thick: 0.6 }); part(g, id, 'furnace', [-1.5, 0, -0.4], furnace, puffing(smoke));
+        const smoke = chimney(xOf('steel-coal') + SHIFT - 1.5, 6.2, -5, 8, 1, { colour: '#b9b2b0', rise: 3.4, drift: 2.4, grow: 1.7, thick: 0.6 }); part(g, id, 'furnace', [-1.5, 0, -0.4], furnace, puffing(smoke));
         const arc = [box(2, 0.3, 1.7, kit.stone), cyl(0.85, 0.7, 0.95, steel, 0, 0.3), cyl(0.9, 0.9, 0.14, dark, 0, 1.25), box(1.1, 0.5, 0.2, fire, { y: 0.55, z: 0.72 })]; for (const x of [-0.3, 0, 0.3]) arc.push(cyl(0.08, 0.08, 1.5, dark, x, 1.3)); arc.push(box(1, 0.12, 0.2, gold, { y: 2.8 }), box(0.14, 3, 0.14, trim, { x: 0.95, z: -0.6 }));
         for (let i = 0; i < 9; i++) arc.push(box(0.3 + rand() * 0.35, 0.16 + rand() * 0.2, 0.3, [steel, rust, trim][i % 3], { x: 1.45 + rand() * 0.6, y: Math.floor(i / 4) * 0.24, z: rand() * 0.9 - 0.2, ry: rand() * 3 })); part(g, id, 'recycled', [1.8, 0, 0.4], arc);
         const hall = place(M.block(9.4, 4.4, 3, flat('#8d93a3', 'metal'), trim), 31.6, -10.2); for (let i = 0; i < 4; i++) M.glazing(kit, hall, { x: -3.4 + i * 2.25, y: 2.4, z: 1.5, cols: 4, rows: 1, cw: 8, ch: 20 });
@@ -95,7 +105,7 @@ export function createMadeOf() {
       // the building site: a kiln, and the concrete it makes
       {
         const id = 'cement'; const g = at(id); const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 3.2, 16), steel); drum.rotation.z = Math.PI / 2 - 0.09; drum.position.set(0, 1.35, 0); drum.castShadow = true; const bands = [-0.9, 0.9].map((x) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.18, 16), dark); b.rotation.z = drum.rotation.z; b.position.set(x, 1.35 + x * -0.09, 0); return b; });
-        const smoke = chimney(stops[3].x + SHIFT - 3.1, 4.8, -5.2, 6, 0.8, { colour: '#d8d2cb', rise: 2.8, drift: 2, grow: 1.4, thick: 0.5 });
+        const smoke = chimney(xOf('cement') + SHIFT - 3.1, 4.8, -5.2, 6, 0.8, { colour: '#d8d2cb', rise: 2.8, drift: 2, grow: 1.4, thick: 0.5 });
         part(g, id, 'kiln', [-1.6, 0, 0.5], [drum, ...bands, box(0.4, 0.75, 1, kit.stone, { x: -0.9 }), box(0.4, 0.65, 1, kit.stone, { x: 0.9 }), box(0.8, 2.3, 1.2, grey, { x: -1.7 }), cyl(0.2, 0.26, 2.6, white, -1.7, 2.3, -0.2), box(0.12, 0.7, 0.7, fire, { x: 1.62, y: 0.85 })], puffing(smoke));
         const frame = []; for (let f = 0; f < 3; f++) { frame.push(box(3.3, 0.22, 2.3, grey, { y: 1.45 + f * 1.67 })); for (const x of [-1.45, 0, 1.45]) for (const z of [-0.95, 0.95]) frame.push(box(0.24, 1.45, 0.24, grey, { x, y: f * 1.67, z })); } part(g, id, 'concrete', [2.1, 0, -0.9], frame);
         const crane = new THREE.Group(); crane.add(box(0.34, 9.5, 0.34, gold), box(8, 0.3, 0.3, gold, { x: 1.6, y: 9.2 }), box(0.9, 0.8, 0.6, grey, { x: -2, y: 8.6 }), box(0.7, 0.8, 0.6, kit.glassDark, { x: 0.45, y: 8.5 }), box(0.04, 2.6, 0.04, kit.iron, { x: 3.6, y: 6.6 }), box(0.9, 0.2, 0.3, rust, { x: 3.6, y: 6.4 })); place(crane, 42.4, -8.4);
@@ -138,9 +148,9 @@ export function createMadeOf() {
 
       // people at work
       const crew = [[23.6, 'leaf', 'skinTan', 1], [33.2, 'amber', 'skinDark', 1], [44.8, 'coral', 'skin', 1], [55.2, 'plum', 'skinDark', 1], [65.4, 'mint', 'skinTan', 1], [77.6, 'mint', 'skinDark', 1], [82, 'sky', 'skin', 0]];
-      for (const [x, coat, skin, flip] of crew) cast(person({ coat, legs: 'denim', hat: null, mop: true, scarf: null, skin }), { x, z: -1.95, flip: !!flip }); cast(child({ dress: 'amber', hair: 'hair' }), { x: 11.8, z: -1.8, flip: true }, 0.8); cast(person({ coat: 'plum', skirt: true, short: true, apron: false, hat: null, mop: true, scarf: null, skin: 'skinTan' }), { x: 12.8, z: -1.9, flip: true });
+      for (const [x, coat, skin, flip] of crew) cast(person({ coat, legs: 'denim', hat: null, mop: true, scarf: null, skin }), { x, z: -1.95, flip: !!flip }); cast(child({ dress: 'amber', hair: 'hair' }), { x: 9.6, z: -1.8, flip: true }, 0.8); cast(person({ coat: 'plum', skirt: true, short: true, apron: false, hat: null, mop: true, scarf: null, skin: 'skinTan' }), { x: 16.3, z: -1.95, flip: true });
       stroller({ coat: 'coral', legs: 'soot', hat: null, mop: true, scarf: null }, { from: 8, to: 26, z: -1, secs: 18, pace: 8 }); stroller({ coat: 'denim', skirt: true, short: true, apron: false, hat: null, mop: true, hair: 'blond', scarf: null, carry: 'bag' }, { from: 46, to: 64, z: -1, secs: 18, pace: 8, offset: 0.4 });
-      for (const x of [14.4, 36.2, 57.4, 68.2]) place(M.streetLight(kit), x, -1.8);
+      for (const x of [3.4, 36.2, 57.4, 68.2]) place(M.streetLight(kit), x, -1.8);
       const lights = [[52.6, 2.4, -3.4], [63.3, 2.4, -3.4], [74, 3.4, -2], [83, 3, -1.6]].map((p) => { const l = new THREE.PointLight('#ffd9a0', 0, 11, 1.6); l.position.set(...p); scene.add(l); return l; });
 
       const plantY = hillAt(AREA, 20, -34) - 0.5; const plant = place(M.powerStation(kit, 3), 20, -34, plantY); plant.scale.setScalar(0.8); for (const [a, b, c] of plant.userData.tops) chimney(20 + a * 0.8, plantY + b * 0.8, -34 + c, 8, 1.7, { colour: '#c9c4c0', rise: 4, drift: 6, grow: 2, thick: 0.6 });

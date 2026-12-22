@@ -484,6 +484,32 @@
     "checked": "2026-12-21"
   },
   {
+    "id": "fossil-trend",
+    "chapter": 3,
+    "role": "entrance",
+    "claim": "The world uses more fossil fuel than ever, yet its share of energy is slowly shrinking.",
+    "value": "Use up 11%, share 89% to 86%",
+    "year": "2015 to 2025",
+    "region": "World",
+    "catch": "So far, low-carbon energy is mostly being added on top of fossil fuels, not replacing them. Yearly CO2 from fossil fuels and industry rose about 10% over the same ten years.",
+    "checkedBy": "data",
+    "sources": [
+      {
+        "name": "Our World in Data: global energy by source",
+        "url": "https://ourworldindata.org/grapher/global-energy-substitution"
+      },
+      {
+        "name": "Our World in Data: fossil share of energy",
+        "url": "https://ourworldindata.org/grapher/fossil-fuels-share-energy"
+      },
+      {
+        "name": "Our World in Data: CO2 emissions",
+        "url": "https://ourworldindata.org/grapher/annual-co2-emissions-per-country"
+      }
+    ],
+    "checked": "2026-12-22"
+  },
+  {
     "id": "ammonia-gas",
     "chapter": 3,
     "role": "farm",

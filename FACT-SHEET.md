@@ -181,6 +181,13 @@ Generated from `src/data/facts.json`. Edit that file, then run `npm run facts`.
 - **Checked:** data
 - **Sources:** [Our World in Data: fossil share of energy](https://ourworldindata.org/grapher/fossil-fuels-share-energy); [Our World in Data: global energy by source](https://ourworldindata.org/grapher/global-energy-substitution)
 
+### The world uses more fossil fuel than ever, yet its share of energy is slowly shrinking.
+- **Figure:** Use up 11%, share 89% to 86% (2015 to 2025; World)
+- **The catch:** So far, low-carbon energy is mostly being added on top of fossil fuels, not replacing them. Yearly CO2 from fossil fuels and industry rose about 10% over the same ten years.
+- **Use:** entrance
+- **Checked:** data
+- **Sources:** [Our World in Data: global energy by source](https://ourworldindata.org/grapher/global-energy-substitution); [Our World in Data: fossil share of energy](https://ourworldindata.org/grapher/fossil-fuels-share-energy); [Our World in Data: CO2 emissions](https://ourworldindata.org/grapher/annual-co2-emissions-per-country)
+
 ### Most ammonia, the base of nitrogen fertilizer, is made with natural gas.
 - **Figure:** Just over 70% from gas, most of the rest from coal (2021 report; World)
 - **The catch:** Alternatives: scaling up. It can be made with clean electricity, but at a higher cost today.

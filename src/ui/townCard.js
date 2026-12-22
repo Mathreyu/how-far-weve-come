@@ -20,7 +20,7 @@ export const METERS = [
   { key: 'warming', label: 'Warming', show: (y) => `${y.warming.toFixed(1)}°C`, bar: (y) => y.warming / 3 },
   { key: 'cost', label: 'Switch cost', show: (y) => `${y.transitionCost.toFixed(1)}%`, bar: (y) => y.transitionCost / 8 },
 ];
-export const METER_KEY = 'Power, heat, travel and food show how much of the need is met. Health and air pollution are compared with 100 today. Switch cost is a share of income. Warming assumes the whole world makes the same choice.';
+export const METER_KEY = 'Power, heat, travel, food and materials show how much of the need is met. Materials means new things made from oil and coal, such as plastic, medical supplies and steel. Health and air pollution are compared with 100 today. Switch cost is a share of income. Warming assumes the whole world makes the same choice.';
 
 function ruleList(kind) {
   const list = el('ul', 'rule-list');
@@ -29,7 +29,7 @@ function ruleList(kind) {
 }
 const rulesParts = (tag) => [el('p', '', 'The town is the world in miniature. Its results are illustrations, not forecasts.'), el('p', '', METER_KEY), el(tag, '', 'Measured'), ruleList('measured'), el(tag, '', 'Our judgement'), ruleList('judgement')];
 
-/** The four needs at their lowest and at the end. */
+/** The five needs at their lowest and at the end. */
 function needsTable(run) {
   const table = el('table', 'needs'); const head = el('tr'); for (const t of ['Need met', 'Hardest year', 'After 60 years']) head.append(el('th', '', t, { scope: 'col' })); const top = el('thead'); top.append(head); const body = el('tbody'); table.append(top, body);
   for (const [k, name] of [...Object.entries(NEED_NAMES), ['health', 'Health (100 today)']]) { const tr = el('tr'); const show = (v) => (k === 'health' ? String(Math.round(v)) : pct(v)); tr.append(el('th', '', name, { scope: 'row' }), ...[run.worst[k], run.end[k]].map((v) => el('td', `${k === 'health' ? '' : 'need'}${v < 98 ? ' low' : ''}`.trim(), show(v)))); body.append(tr); }

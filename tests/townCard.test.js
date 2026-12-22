@@ -19,7 +19,7 @@ test('plans, sliders and buttons agree with each other', () => {
 });
 test('playing moves through the years, tells the story and ends', () => {
   const { play, meters, onShow, b } = setup(); b('Switch off tonight').click(); b('Play 60 years').click(); expect(play.card.textContent).toContain('all run short'); expect(meters.querySelectorAll('.low').length).toBeGreaterThan(3);
-  for (let i = 0; i < 400 && play.state.playing; i++) play.tick(100); expect(play.state).toMatchObject({ at: 60, ended: true }); expect(play.card.textContent).toContain('hard years'); expect(play.card.querySelector('.needs').textContent).toContain('43%'); expect(onShow.mock.lastCall[0].year).toBe(60);
+  for (let i = 0; i < 400 && play.state.playing; i++) play.tick(100); expect(play.state).toMatchObject({ at: 60, ended: true }); expect(play.card.textContent).toContain('Still short after 60 years: materials. Short for a time, then back to normal: power'); expect(play.card.querySelector('.needs').textContent).toContain('43%'); expect(onShow.mock.lastCall[0].year).toBe(60);
   const back = play.card.querySelector('#look-back'); back.value = 0; back.dispatchEvent(new Event('input')); expect(onShow.mock.lastCall[0].power).toBeLessThan(50); expect(meters.textContent).toContain('Year 0 of 60');
   b('Try another plan').click(); expect(meters.textContent).toContain('Today'); expect(play.state.choices).toEqual(PRESETS[0].choices);
 });

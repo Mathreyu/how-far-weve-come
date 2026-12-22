@@ -81,6 +81,11 @@ export function createTown() {
       const works = place(M.factory(lit(), M.brick()), 5.2, -4.4); works.scale.setScalar(0.58);
       const pipe = place(M.stack(M.brick(), 6.4, 0.42), 8.5, -5.6); pipe.scale.setScalar(0.8); smoke((y) => (y.left.coal * 28 + y.left.gas * 35) / 63 , 8.5, 5.3, -5.6, 8, 0.8, { colour: '#b3aca8', rise: 2.2, drift: 2.2, grow: 1.4, thick: 0.6 });
 
+      // the yard: crates of plastic goods and steel beams, as many as the town can still make
+      const yard = place(new THREE.Group(), 5.4, -1.75); const goods = (list, level) => { yard.add(...list); sets.push((y) => list.forEach((m, i) => { m.visible = y[level] / 100 > (i + 0.3) / list.length; })); };
+      const tubs = ['#3f8f95', '#d8a848', '#c8503f', '#4a78a8', '#f4f1e8', '#8fbf6a'].map((c) => flat(c)); goods(tubs.map((m, i) => box(0.52, 0.46, 0.5, m, { x: -2.2 + (i % 3) * 0.56, y: Math.floor(i / 3) * 0.47 })), 'plastics');
+      goods(Array.from({ length: 6 }, (_, i) => box(1.7, 0.2, 0.2, i % 2 ? steel : trim, { x: 1.7, y: Math.floor(i / 3) * 0.23, z: -0.28 + (i % 3) * 0.28 })), 'steel');
+
       // the farm: rows of wheat as high as the harvest, and a tractor
       const wheat = flat('#e3b648'); const leaf = flat('#8cbf52'); const stalks = []; for (let r = 0; r < 9; r++) for (let i = 0; i < 44; i++) stalks.push({ x: 3.4 + i * 0.165 + rand() * 0.06, z: 6 + r * 0.51 + rand() * 0.12, h: 0.55 + rand() * 0.3, k: rand(), young: i % 11 === 5 });
       const stem = new THREE.BoxGeometry(0.11, 1, 0.11); stem.translate(0, 0.5, 0); const o = new THREE.Object3D(); const crops = [false, true].map((young) => { const list = stalks.filter((s) => s.young === young); const m = new THREE.InstancedMesh(stem, young ? leaf : wheat, list.length); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); return [m, list]; }); let grown = -1;
@@ -119,7 +124,7 @@ export function createTown() {
       sets.push((y) => { hazeMap.opacity = 0.085 * (y.pollution / 100); for (const m of haze) m.visible = y.pollution > 1; });
       const dry = new THREE.Color('#ffe2a4'); const plain = new THREE.Color('#ffffff'); sets.push((y) => { const v = clamp01((y.warming - 1.43) / 1.6); for (const m of grass) m.color.copy(plain).lerp(dry, v * 0.5); });
       // hard years are greyer and dimmer
-      const lights = scene.children.filter((o) => o.isLight); let gloom = 0; sets.push((y) => { gloom = clamp01((400 - y.power - y.heat - y.move - y.food) / 300); look = 1.24 - 0.16 * (y.pollution / 100) - 0.5 * gloom; });
+      const lights = scene.children.filter((o) => o.isLight); let gloom = 0; sets.push((y) => { gloom = clamp01((500 - y.power - y.heat - y.move - y.food - y.materials) / 380); look = 1.24 - 0.16 * (y.pollution / 100) - 0.5 * gloom; });
 
       scene.background = new THREE.Color(); let last = 0;
       onUpdate(({ time, day: now }) => {

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { runTown, yearAt, PRESETS } from '../src/town/model.js';
 import { RULES, SETTINGS } from '../src/town/rules.js';
 import { endingOf, storyOf } from '../src/town/story.js';
-const NEEDS = ['power', 'heat', 'move', 'food'];
+const NEEDS = ['power', 'heat', 'move', 'food', 'materials'];
 const preset = (id) => runTown(PRESETS.find((p) => p.id === id).choices);
 const all = (v) => ({ coal: v, oil: v, gas: v });
 const worst = (r) => Math.min(...NEEDS.map((n) => r.worst[n]));
@@ -60,6 +60,22 @@ describe('town model: behaviour', () => {
   });
 });
 
+describe('town model: fossil fuels as raw material', () => {
+  const S = SETTINGS;
+  it('uses no more of a fuel than the plan leaves', () => {
+    for (const cut of [0, 30, 60, 90, 95, 100]) for (const years of [0, 10, 30, 60]) for (const pace of ['slow', 'steady', 'fast']) for (const y of runTown({ cut: all(cut), years, pace }).years) {
+      for (const [f, goods, level] of [['oil', 'plastics', y.plastics], ['coal', 'steel', y.steel]]) {
+        const raw = S.raw[f] / 100; const swapped = Math.min((S.pace[pace][goods] * y.year) / S.mix[goods][f], 1 - y.left[f]); const clean = (S.mix[goods].other + S.mix[goods][f] * swapped) * (y.power / 100);
+        expect(((level - clean) / S.mix[goods][f]) * raw + y.burn[f] * (1 - raw)).toBeLessThanOrEqual(y.left[f] + 1e-9);
+      }
+    }
+  });
+  it('switching off overnight stops almost all new plastic and most new steel', () => { const y = preset('tonight').years[0]; expect(y.plastics).toBeLessThan(10); expect(y.steel).toBeLessThan(30); expect(y.materials).toBeCloseTo((y.plastics + y.steel) / 2, 6); });
+  it('cutting only oil hits plastic, cutting only coal hits steel', () => { const only = (f) => runTown({ cut: { ...all(0), [f]: 100 }, years: 0, pace: 'slow' }).years[0]; expect(only('oil').steel).toBeGreaterThan(only('oil').plastics + 50); expect(only('coal').plastics).toBeGreaterThan(only('coal').steel + 30); });
+  it('materials get fuel before cars and heating do', () => { const y = runTown({ cut: all(80), years: 0, pace: 'slow' }).years[0]; expect(y.plastics).toBeGreaterThan(90); expect(y.move).toBeLessThan(20); });
+  it('shortages of supplies lower health', () => { const y = preset('rushed').years[60]; expect(y.materials).toBeGreaterThan(98); const t = preset('tonight').years[60]; expect(t.health).toBeLessThan(108 - 0.09 * (100 - t.materials)); });
+});
+
 describe('town model: story and moments in between', () => {
   const plans = []; for (const v of [0, 30, 100]) for (const years of [0, 10, 60]) for (const pace of ['slow', 'fast']) plans.push({ cut: { coal: v, oil: 50, gas: v }, years, pace });
   plans.push(...PRESETS.map((p) => p.choices));
@@ -74,5 +90,5 @@ describe('town model: story and moments in between', () => {
   it('moments between years stay between them', () => {
     const r = preset('rushed'); expect(yearAt(r, 4)).toEqual(r.years[4]); expect(yearAt(r, 4.5).heat).toBeCloseTo((r.years[4].heat + r.years[5].heat) / 2, 6); expect(yearAt(r, 99)).toEqual(r.years[60]); expect(yearAt(r, -1)).toEqual(r.years[0]);
   });
-  it('clean energy plus the fuel left covers what is met', () => { for (const c of plans) for (const y of runTown(c).years) for (const n of ['power', 'heat', 'move']) { const fuel = ['coal', 'oil', 'gas'].reduce((s, f) => s + SETTINGS.mix[n][f] * y.left[f], 0); expect(y.clean[n] + fuel).toBeCloseTo(y[n], 6); } });
+  it('clean energy plus the fuel left covers what is met', () => { for (const c of plans) for (const y of runTown(c).years) for (const n of ['power', 'heat', 'move']) { const fuel = ['coal', 'oil', 'gas'].reduce((s, f) => s + SETTINGS.mix[n][f] * y.burn[f], 0); expect(y.clean[n] + fuel).toBeCloseTo(y[n], 6); } });
 });

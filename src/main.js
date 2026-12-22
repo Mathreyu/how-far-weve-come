@@ -25,6 +25,8 @@ import { createTownPlay } from './ui/townCard.js';
 import { createSeen, createTally } from './ui/tally.js';
 import { createOverlay } from './ui/overlay.js';
 import { renderFallback } from './ui/fallback.js';
+import { createSound } from './sound/index.js';
+import { hear, moodFor } from './sound/soundscape.js';
 
 const stills = [still1800, still1900, still1970, stillToday];
 const FADE = 380; // milliseconds, matches #veil in style.css
@@ -46,7 +48,7 @@ const canvas = $('scene');
 const renderer = new URLSearchParams(location.search).has('text') ? null : createRenderer(canvas);
 
 if (!renderer) {
-  toggle.hidden = true; $('menu').hidden = true;
+  toggle.hidden = true; $('menu').hidden = true; $('sound').hidden = true;
   showText('This device can’t show the animated version, so here is the same walk to read.');
 } else {
   let index = Math.max(0, PLACES.findIndex((e) => e.id === location.hash.slice(1)));
@@ -91,7 +93,8 @@ if (!renderer) {
   const hint = $('hint'); const veil = $('veil'); const wait = (ms) => new Promise((done) => setTimeout(done, ms));
   const guesses = new Map(); const tallyBar = createTally($('tally'), facts.find((f) => f.id === 'warming-now').claim);
   const modes = new Map(); let swap = null; const seenBar = createSeen($('seen'), REMOVALS, readyKey());
-  const town = createTownPlay({ meters: $('meters'), dialog: $('rules'), facts: TOWN.factIds.map((id) => facts.find((f) => f.id === id)), onShow: (y) => { if (place.overview) place.show(y); }, reduced: () => reduced.matches, onAgain: () => travel(0, 1) });
+  let townNow = null;
+  const town = createTownPlay({ meters: $('meters'), dialog: $('rules'), facts: TOWN.factIds.map((id) => facts.find((f) => f.id === id)), onShow: (y) => { townNow = y; if (place.overview) place.show(y); }, reduced: () => reduced.matches, onAgain: () => travel(0, 1) });
   const menuButton = $('chapters'); const menuList = $('chapter-list');
   const openMenu = (open) => { menuList.hidden = !open; menuButton.setAttribute('aria-expanded', String(open)); };
   menuList.append(...CHAPTERS.map((c) => { const li = document.createElement('li'); const b = Object.assign(document.createElement('button'), { type: 'button', textContent: `${c.n}. ${c.title}` }); b.addEventListener('click', () => { openMenu(false); if (document.body.classList.contains('reading')) { const h = $(`chapter-${c.n}`); h.scrollIntoView(); h.focus({ preventScroll: true }); return; } menuButton.focus(); if (PLACES[index].chapter !== c.n) travel(c.at, 1); }); li.append(b); return li; }));
@@ -167,6 +170,12 @@ if (!renderer) {
   $('start').addEventListener('click', () => intro.close());
   $('start-text').addEventListener('click', () => { intro.close(); toggle.click(); });
 
+  const sound = createSound({ button: $('sound'), listen() {
+    if (lost || intro.open || document.body.classList.contains('reading')) return null;
+    const { min, max } = place.bounds; const id = PLACES[index].id;
+    return { ...hear(id, { x: state.x, along: (state.x - min) / (max - min), rain: place.day.rain, movers: place.movers, part: (key) => place.parts?.get(key)?.at ?? 1, town: townNow }), mood: moodFor(id, townNow) };
+  } });
+
   /** The part of the window the panels leave free, for the view over the town. Glides when a panel changes size. */
   function free(dt) {
     checked -= dt;
@@ -186,7 +195,7 @@ if (!renderer) {
   let last = performance.now();
   function frame(now) {
     if (lost) return;
-    const raw = now - last; const dt = safeDt(raw); last = now;
+    const raw = now - last; const dt = safeDt(raw); last = now; sound.tick(raw);
     if (!document.body.classList.contains('reading') && !busy) {
       let dir = place.overview ? 0 : input.direction(); if (place.overview) { target = null; town.tick(raw < 1000 ? raw : 0); }
       if (dir) target = null;

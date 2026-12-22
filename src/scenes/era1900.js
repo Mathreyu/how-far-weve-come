@@ -71,6 +71,6 @@ export const createEra1900 = () => createStage({
     for (const [x, z, h] of [[-8, -26, 6], [4, -30, 7.5], [8, -28, 5.5], [33, -28, 7], [40, -31, 8], [47, -26, 6]]) { const y = hillAt(AREA, x, z) - 0.3; place(M.stack(brown, h, 0.5), x, z, y); place(box(5, 2.2, 3, brown), x + 3, z, y); chimney(x, y + h, z, 6, 2.6, { colour: '#6d6664', rise: 6, drift: 7, grow: 2, thick: 0.6 }); }
     const spots = []; for (let i = 0; i < 700; i++) { const x = -13 + rand() * 58; const z = 2.6 + rand() * 5.4; if (S.noise(x / 2.4 + 40, z / 2.4 + 40) > 0.45) spots.push({ x, z, s: 0.5 + rand() * 0.5, kind: Math.floor(rand() * 3) }); } scene.add(...B.plants(spots));
 
-    onUpdate(({ time, day }) => { loco.position.x = trainAt(time); for (const l of lights) l.intensity = day.lamp * 13; });
+    onUpdate(({ time, day }) => { loco.position.x = scene.userData.movers.train = trainAt(time); for (const l of lights) l.intensity = day.lamp * 13; });
   },
 });

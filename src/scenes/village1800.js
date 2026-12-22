@@ -116,7 +116,7 @@ export const createVillage = () => createStage({
   for (const a of [0, 1.05, 2.1]) { const l = box(1.1, 0.14, 0.14, kit.bark); l.rotation.y = a; place(l, FIRE.x, FIRE.z, 0.1); } chimney(FIRE.x, 1.2, FIRE.z, 7, 0.7); chimney(25.1, 1.5, -2.85, 7, 0.9); // the hovel's hearth smokes into the room and out of the door
 
   onUpdate(({ time, day }) => {
-    mill.userData.sails.rotation.z = -time * 0.55; cutter.userData.f.userData.show(time % 1.7 < 1.1 ? 0 : 1);
+    mill.userData.sails.rotation.z = -time * 0.55; cutter.userData.f.userData.show(time % 1.7 < 1.1 ? 0 : 1); scene.userData.movers.chops = Math.floor((time + 0.6) / 1.7);
     for (const c of crows) c.userData.f.userData.show(!c.userData.perched && Math.sin(time * 1.4 + c.userData.phase) > 0.55 ? 1 : 0);
     water.map.offset.y = water.glint.offset.y = Math.round(time * 0.16 * 64) / 64; water.mud.material.color.copy(day.mid).multiplyScalar(0.95);
     flame.material.map = flameArt[Math.floor(time * 8) % 3];

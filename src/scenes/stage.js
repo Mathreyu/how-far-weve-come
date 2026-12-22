@@ -18,7 +18,7 @@ const readDay = (list) => list.map((d) => Object.fromEntries(Object.entries(d).m
  */
 export function createStage({ day: dayList, bounds, stops, start, shaftsAt = [], floor = () => 0, fog = [24, 92], hero = {}, kitOptions, build }) {
   const DAY = readDay(dayList); const updates = [];
-  const scene = new THREE.Scene(); scene.fog = new THREE.Fog('#ffffff', ...fog);
+  const scene = new THREE.Scene(); scene.userData.movers = {}; scene.fog = new THREE.Fog('#ffffff', ...fog);
   const kit = createKit(kitOptions); const sky = createSky(); const shafts = createShafts(shaftsAt); const rain = createRain(); scene.add(sky.group, shafts.group, rain.mesh);
   const mistMap = texture(S.mistArt()); const mists = [[-8, 0], [-11, 13], [-13.5, 27], [-9.5, 36], [3.6, 8], [4.2, 30]].map(([z, x], i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(22, z > 0 ? 1.1 : 2.8), new THREE.MeshBasicMaterial({ map: mistMap, transparent: true, depthWrite: false, fog: false })); m.position.set(x, z > 0 ? 0.35 : 1, z); m.userData = { x, thin: z > 0 ? 0.35 : 1, pace: 0.16 + (i % 3) * 0.07 }; scene.add(m); return m; });
 
@@ -41,6 +41,7 @@ export function createStage({ day: dayList, bounds, stops, start, shaftsAt = [],
     updates.push(({ time, still }) => { const lap = (time / secs + offset) % 2; const along = Math.min(1, (lap % 1) / 0.86); const back = lap >= 1; g.position.set(back ? to - along * (to - from) : from + along * (to - from), 0, z); f.scale.x = back ? -1 : 1; f.userData.show(along < 1 && !still ? 1 + (Math.floor(time * pace) % WALK_FRAMES) : 0); });
     return g;
   };
+  // movers: where moving things are now, so their sound can follow them
   build({ scene, kit, place, chimney, cast, stroller, onUpdate: (fn) => updates.push(fn) });
   const walker = cast(walking({ carry: 'satchel', ...hero }), {});
 
@@ -88,5 +89,5 @@ export function createStage({ day: dayList, bounds, stops, start, shaftsAt = [],
   function dispose() {
     scene.traverse((o) => { o.geometry?.dispose(); for (const m of [].concat(o.material ?? [])) { m.map?.dispose(); m.emissiveMap?.dispose(); m.dispose(); } for (const t of o.userData?.maps ?? []) t.dispose?.(); if (o.isInstancedMesh || o.isLight) o.dispose?.(); });
   }
-  return { scene, update, dispose, bounds, stops, start, look };
+  return { scene, update, dispose, bounds, stops, start, look, day, movers: scene.userData.movers };
 }

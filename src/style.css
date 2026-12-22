@@ -14,6 +14,7 @@ button { min-width: 48px; min-height: 48px; padding: 0 14px; border: 0; backgrou
 button:hover { box-shadow: inset 0 0 0 3px var(--amber); }
 button:active { background: var(--edge); }
 :focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+#sound { flex: none; padding: 0; display: grid; place-items: center; } #sound[aria-pressed='true'] .cross, #sound[aria-pressed='false'] .waves { display: none; }
 #toggle { flex: none; } #toggle .short { display: inline-block; }
 #panel { position: fixed; left: var(--gap); top: calc(var(--gap) + clamp(50px, 7vw, 78px) + env(safe-area-inset-top)); width: min(440px, 46vw); max-height: calc(100dvh - var(--gap) * 2 - clamp(50px, 7vw, 78px) - var(--timeline, 230px) - 28px); overflow: auto; background: var(--ink); box-shadow: 0 0 0 4px var(--ink), 0 0 0 8px var(--edge); margin: 8px; padding: 16px 18px; }
 .fact > * { margin: 0 0 10px; }
@@ -48,7 +49,7 @@ nav button { min-width: 60px; min-height: 60px; touch-action: none; user-select:
 #veil.on { opacity: 1; pointer-events: auto; }
 #text { display: none; }
 .reading { overflow: auto; }
-.reading #scene, .reading nav, .reading #panel, .reading #hint, .reading #timeline, .reading #veil { display: none !important; }
+.reading #scene, .reading nav, .reading #panel, .reading #hint, .reading #timeline, .reading #sound, .reading #veil { display: none !important; }
 .reading header { position: static; padding: var(--gap); }
 .reading #text { display: block; }
 .text-version { max-width: 660px; margin: 0 auto; padding: 0 var(--gap) 64px; }
@@ -67,7 +68,7 @@ dialog h2 { margin: 0 0 14px; font-size: clamp(30px, 7vw, 46px); line-height: 1;
 /* Chapter menu */
 /* the open chapter list lies on top of every text box */
 header:has(#chapters[aria-expanded='true']) { z-index: 6; }
-#menu { position: relative; margin-left: auto; flex: none; } #menu + #toggle { margin-left: 0; }
+#menu { position: relative; margin-left: auto; flex: none; } #menu ~ #toggle { margin-left: 0; }
 #chapter-list { position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; list-style: none; margin: 0; padding: 6px; display: grid; gap: 6px; background: var(--ink); box-shadow: 0 0 0 4px var(--edge); }
 #chapter-list button { width: 100%; text-align: left; white-space: nowrap; }
 /* Chapter 2: guessing */
@@ -176,3 +177,13 @@ button.main { background: var(--amber); color: var(--ink); box-shadow: none; } b
 @media (min-width: 641px) and (max-width: 1023px) { .town .meters .gauge { padding-left: 7px; padding-right: 6px; } .town .meters .gauge dt { font-size: 12.5px; } .town .meters .gauge dd { font-size: 16px; } }
 @media (min-width: 641px) and (max-width: 699px), (max-width: 350px) { .town .meters .gauge { padding-left: 5px; padding-right: 3px; } .town .meters .gauge dt { font-size: 11.5px; } }
 @media (max-width: 350px) { header { gap: 6px; } header h1 { flex: 1; min-width: 0; font-size: 29px; } #toggle, #chapters { padding: 0 7px; font-size: 15px; } }
+/* Three buttons in the header: the title gives way to them, and the hint moves underneath. */
+@media (max-width: 900px) {
+  body:not(.reading) header { flex-wrap: wrap; gap: 8px; } body:not(.reading) header h1 { flex: 1 1 0; min-width: 0; } #hint { order: 3; flex: 0 0 100%; max-width: 100%; }
+  #toggle .long { display: none; } #toggle .short::first-letter { text-transform: uppercase; }
+}
+@media (max-width: 640px) { .fair:not(.reading) h1 { font-size: 24px; line-height: .9; } }
+@media (max-width: 350px) { .fair:not(.reading) h1 { font-size: 20px; } .made:not(.reading) h1 { font-size: 18px; } body:not(.reading) header { gap: 6px; row-gap: 12px; } }
+@media (max-height: 480px) and (min-width: 641px) { body:not(.reading) header h1 { font-size: 23px; line-height: .9; white-space: normal; } #toggle, #chapters { font-size: 16px; padding: 0 9px; } }
+@media (max-height: 480px) and (min-width: 641px) and (max-width: 720px) { body:not(.reading) header h1 { font-size: 19px; } body:not(.reading) header { left: calc(46vw + var(--gap) + 12px); right: 10px; gap: 6px; } }
+@media (min-width: 641px) and (max-width: 900px) { .made:not(.reading) h1 { white-space: normal; } }

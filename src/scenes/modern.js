@@ -118,8 +118,8 @@ export function modernise(kit) {
 }
 /** Cars that keep driving past in front of the walker. dir 1 = to the right. */
 export function traffic({ scene, onUpdate }, cars, { min, max }) {
-  const span = max - min + 60;
-  cars.forEach(({ model, z, dir, speed, start }) => { model.scale.x = dir; model.position.z = z; scene.add(model); onUpdate(({ time }) => { const d = (((start + time * speed) % span) + span) % span; model.position.x = dir > 0 ? min - 30 + d : max + 30 - d; }); });
+  const span = max - min + 60; scene.userData.movers.cars = [];
+  cars.forEach(({ model, z, dir, speed, start }, i) => { model.scale.x = dir; model.position.z = z; scene.add(model); onUpdate(({ time }) => { const d = (((start + time * speed) % span) + span) % span; model.position.x = scene.userData.movers.cars[i] = dir > 0 ? min - 30 + d : max + 30 - d; }); });
 }
 
 /** A coal or gas power station: a long hall and tall striped chimneys. Returns the chimney tops for smoke. */

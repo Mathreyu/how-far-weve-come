@@ -67,6 +67,6 @@ export const createEra1970 = () => createStage({
     for (const [x, z, r] of [[1.6, -3.1, 0.5], [6.9, -3.4, 0.5], [11.4, -3.3, 0.55], [16.5, -3.4, 0.5], [-4, 7.6, 0.8], [12, 7.7, 0.8], [30, 7.7, 0.85]]) trees.push({ x, z, r, t: 0 });
     scene.add(...B.forest(kit, trees, true));
     const spots = []; for (let i = 0; i < 1100; i++) { const back = rand() < 0.4; const x = -13 + rand() * 60; const z = back ? -10 - rand() * 4 : 6.3 + rand() * 2.2; if (x > 29 && back) continue; spots.push({ x, z, s: 0.5 + rand() * 0.45, kind: rand() < 0.12 ? 3 + Math.floor(rand() * 3) : Math.floor(rand() * 3) }); } scene.add(...B.plants(spots, ['leaf1', 'leaf2', 'leaf3', 'leaf4']));
-    onUpdate(({ time }) => { const x = rigAt(time); rig.position.x = x; rig.scale.x = ((time / 26 + 0.55) % 2 + 2) % 2 < 1 ? 1 : -1; });
+    onUpdate(({ time }) => { const x = rigAt(time); rig.position.x = scene.userData.movers.tractor = x; rig.scale.x = ((time / 26 + 0.55) % 2 + 2) % 2 < 1 ? 1 : -1; });
   },
 });

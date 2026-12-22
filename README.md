@@ -10,6 +10,8 @@ A pixel-art walk through energy, progress and climate. Every fact comes with its
 
 - **Chapter 4, Your town:** start with a poor village and choose what to build every 10 years: clean water, a clinic, a school, a road, a power station. Watch it grow into a town, then see what happens if coal, oil and gas are switched off. Every rule is in [TOWN-RULES.md](TOWN-RULES.md).
 
+Quiet music and scene sounds follow what is on screen. They are made in code (`src/sound/`), with no recordings, and the speaker button turns them off.
+
 All facts and sources are in [FACT-SHEET.md](FACT-SHEET.md).
 
 ## Run it

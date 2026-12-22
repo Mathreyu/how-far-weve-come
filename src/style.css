@@ -64,6 +64,8 @@ dialog h2 { margin: 0 0 14px; font-size: clamp(30px, 7vw, 46px); line-height: 1;
 [aria-disabled="true"] { opacity: .45; cursor: default; }
 .reading h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1; } .about { margin-top: 40px; }
 /* Chapter menu */
+/* the open chapter list lies on top of every text box */
+header:has(#chapters[aria-expanded='true']) { z-index: 6; }
 #menu { position: relative; margin-left: auto; flex: none; } #menu + #toggle { margin-left: 0; }
 #chapter-list { position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; list-style: none; margin: 0; padding: 6px; display: grid; gap: 6px; background: var(--ink); box-shadow: 0 0 0 4px var(--edge); }
 #chapter-list button { width: 100%; text-align: left; white-space: nowrap; }

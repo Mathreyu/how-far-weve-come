@@ -8,7 +8,9 @@ A pixel-art walk through energy, progress and climate. Every fact comes with its
 - **Chapter 2, The good news:** six exhibits where you guess first, then see the data.
 - **Chapter 3, What it's made of:** take fossil fuels away from a farm, steelworks, building site, kitchen, pantry and hospital, then see how ready the replacements are.
 
-One more chapter is planned. All facts and sources are in [FACT-SHEET.md](FACT-SHEET.md).
+- **Chapter 4, Your town:** choose how much coal, oil and gas a small town gives up, how quickly, and how fast replacements arrive, then watch 60 years go by. Every rule is in [TOWN-RULES.md](TOWN-RULES.md).
+
+All facts and sources are in [FACT-SHEET.md](FACT-SHEET.md).
 
 ## Run it
 

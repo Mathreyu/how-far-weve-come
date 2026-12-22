@@ -24,6 +24,8 @@ export function runTown({ cut, years, pace }) {
     const done = years === 0 ? 1 : Math.min(1, t / years);
     const left = Object.fromEntries(FUELS.map((f) => [f, 1 - (cut[f] / 100) * done]));
     const need = (n) => met(S.mix[n], left, S.pace[pace][n] * t);
+    // clean: percent of each need met without fossil fuels
+    const clean = Object.fromEntries(['power', 'heat', 'move'].map((n) => [n, S.mix[n].other + Math.min(S.pace[pace][n] * t, FUELS.reduce((sum, f) => sum + S.mix[n][f] * (1 - left[f]), 0))]));
     const power = need('power'); const heat = need('heat'); const move = need('move');
     // Food comes first: the last gas or coal goes to fertilizer, and the last fuel goes to food lorries.
     const feedstock = clamp(Math.max(left.gas, left.coal) / S.foodFirst.fertilizer, 0, 1);
@@ -35,12 +37,15 @@ export function runTown({ cut, years, pace }) {
     const replaced = FUELS.reduce((sum, f) => sum + S.energy[f] * (1 - left[f]), 0) / 100;
     const warming = S.warmingNow + (co2 / 1000) * S.warmingPer1000Gt;
     const extra = warming - S.warmingNow;
-    out.push({ year: t, left, power, heat, move, food, pollution, health, warming,
+    out.push({ year: t, left, clean, power, heat, move, food, pollution, health, warming,
       transitionCost: S.fullSwitchCost * replaced * S.hurry[pace],
-      shortageCost: (short.power + short.heat + short.move) / 3,
       climateCost: { low: S.damage.low * ((warming / 4) ** 2 - (S.warmingNow / 4) ** 2), high: S.damage.highPerDegree * extra } });
     co2 += FUELS.reduce((sum, f) => sum + S.co2[f] * left[f], S.co2.other);
   }
   const worst = Object.fromEntries(['power', 'heat', 'move', 'food', 'health'].map((k) => [k, Math.min(...out.map((y) => y[k]))]));
   return { years: out, worst, end: out[out.length - 1] };
 }
+
+const mixed = (a, b, f) => (typeof a === 'number' ? a + (b - a) * f : Object.fromEntries(Object.keys(a).map((k) => [k, mixed(a[k], b[k], f)])));
+/** The town at any moment, between two whole years. */
+export function yearAt(run, t) { const last = run.years.length - 1; const v = clamp(t, 0, last); const i = Math.min(last - 1, Math.floor(v)); return mixed(run.years[i], run.years[i + 1], v - i); }

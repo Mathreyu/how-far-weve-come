@@ -9,7 +9,7 @@ import { renderFallback } from '../src/ui/fallback.js';
 const fact = (id) => facts.find((f) => f.id === id);
 test('every chapter 3 fact has a stop, and none rests on a search excerpt', () => {
   const list = facts.filter((f) => f.chapter === 3); expect([...MADE.factIds].sort()).toEqual(list.map((f) => f.id).sort()); for (const f of list) expect(f.checkedBy, f.id).not.toBe('excerpt');
-  expect(PLACES[CHAPTERS[2].at]).toBe(MADE); expect(PLACES.at(-1)).toBe(MADE);
+  expect(PLACES[CHAPTERS[2].at]).toBe(MADE);
 });
 test('every part names its use, its readiness and a source', () => {
   for (const r of REMOVALS) for (const p of r.parts) { expect(READY[p.ready], p.id).toBeTruthy(); expect(p.use && p.swap && p.source.name, p.id).toBeTruthy(); expect(p.source.url).toMatch(/^https:/); }

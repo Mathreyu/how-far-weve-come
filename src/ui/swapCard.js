@@ -45,10 +45,10 @@ export function swapList(r) {
 }
 
 /** The end of the chapter: every part, sorted by how ready its replacement is. */
-export function swapSummary(onAgain) {
+export function swapSummary(onNext) {
   const card = el('article', 'fact summary'); card.append(el('h2', 'claim', 'Some swaps work today. Others need time.'));
   for (const id of Object.keys(READY)) { const names = REMOVALS.flatMap((r) => r.parts.filter((p) => p.ready === id).map((p) => `${p.name} (${r.name.toLowerCase()})`)); const p = el('p', 'sorted'); p.append(badge(id), ` ${names.join(', ')}`); card.append(p); }
   card.append(el('p', '', 'Fossil fuels do useful work in all these places. Replacing them well means having the next thing ready first.'), el('p', 'catch', 'These labels are our own reading of the sources, and they will change as technology improves.'));
-  if (onAgain) { const b = el('button', 'main', 'Walk again from 1800', { type: 'button' }); b.addEventListener('click', onAgain); card.append(el('p', '', 'That is the walk so far. One more chapter is planned: your own town.'), b); }
+  if (onNext) { const b = el('button', 'main', 'Next: your town', { type: 'button' }); b.addEventListener('click', onNext); card.append(el('p', '', 'Now try it yourself: choose how a whole town gets its energy.'), b); }
   return card;
 }

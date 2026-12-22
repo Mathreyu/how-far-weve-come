@@ -145,3 +145,20 @@ button.main { background: var(--amber); color: var(--ink); box-shadow: none; } b
 }
 /* A glowing edge shows when a card has more to scroll. */
 #panel { background: linear-gradient(var(--ink), var(--ink)) bottom / 100% 26px no-repeat local, linear-gradient(transparent, rgb(240 174 98 / .55)) bottom / 100% 12px no-repeat scroll, var(--ink); }
+/* Chapter 4: your town */
+.town-card { font-size: 16px; } .setup > *, .live > *, .ending > *, .lines > * { margin: 0 0 10px; } .setup > :last-child, .live > :last-child, .ending > :last-child { margin-bottom: 0; } .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .plans button, .pick button { min-width: 0; min-height: 46px; padding: 4px 6px; font-size: 17px; line-height: 1.1; }
+.town-card [aria-pressed="true"] { background: var(--amber); color: var(--ink); box-shadow: none; } .plan-line { color: var(--cream); }
+.own > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; } .own > summary::before { content: '+'; width: 1.1em; color: var(--amber); } .own[open] > summary::before { content: '−'; } .own > summary::-webkit-details-marker { display: none; }
+.slide { display: grid; grid-template-columns: 1fr auto; font-size: 15px; } .slide output { font-weight: 700; color: var(--amber); } .slide input { grid-column: 1 / -1; width: 100%; height: 44px; margin: 0; accent-color: var(--amber); cursor: pointer; }
+.pick-label { margin: 6px 0 4px; font-size: 15px; } .pick-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; } .pick button { font-size: 16px; }
+.needs { width: 100%; border-collapse: collapse; font-size: 15px; } .needs th, .needs td { padding: 3px 6px 3px 0; text-align: left; font-weight: 400; } .needs td { font-weight: 700; } .needs tbody tr { border-top: 2px solid var(--edge); } .needs .low { color: #ffb0a0; } .needs .need.low::after { content: ' met'; font-weight: 400; font-size: 13px; }
+.rule-list { padding-left: 1.1em; } .rule-list li { margin-bottom: 9px; } #rules h3 { margin: 18px 0 8px; font-size: 24px; } #rules .main { position: sticky; top: -8px; float: right; margin: -58px 0 0 12px; } #rules { width: min(720px, calc(100vw - 32px)); }
+.own .fact { padding: 16px 0; border-top: 3px solid var(--edge); }
+.clock { margin: 0; padding: 7px 12px; background: var(--ink); box-shadow: inset 0 0 0 3px var(--edge); font: 500 20px/1.2 'Pixelify Sans', monospace; }
+.meters { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; background: var(--ink); box-shadow: inset 0 0 0 3px var(--edge); } .meters .gauge { padding: 6px 11px 8px; } .meters .gauge dt { min-height: 0; white-space: nowrap; } .meters .gauge + .gauge { border-left: 0; } .meters .bar { transition: none; } .meters .low { --amber: #ff9c8a; } .meters .need.low dd::after { content: ' met'; font-size: 13px; font-weight: 400; }
+@media (min-width: 641px) { .town #timeline { width: auto; left: calc(min(440px, 46vw) + var(--gap) + 24px); right: var(--gap); } .town nav { display: none; } .town #panel { max-height: calc(100dvh - var(--gap) * 2 - clamp(50px, 7vw, 78px) - 28px); } }
+@media (min-width: 1100px) { .town #timeline { left: calc(500px + var(--gap) + 24px); } }
+@media (max-width: 640px) { .town #panel { max-height: 44dvh; } .town nav { display: none; } .meters .gauge { padding: 4px 7px 6px; } .meters .gauge dt { font-size: 12.5px; } .meters .gauge dd { font-size: 16px; } .meters .need.low dd::after { content: ''; } .clock { padding: 4px 9px; font-size: 17px; } }
+@media (max-height: 480px) and (min-width: 641px) { .town #panel { max-height: calc(100dvh - 24px); } .meters .gauge { padding: 3px 8px 5px; } .meters .gauge dt { font-size: 12.5px; } .meters .gauge dd { font-size: 15px; } .meters .need.low dd::after { content: ''; } .clock { padding: 3px 9px; font-size: 16px; } .town-card { font-size: 15px; } }
+@media (max-width: 1023px) { .pick-row { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); } #pick-years + .pick-row { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px), (max-height: 480px) { .setup .intro-line { display: none; } }

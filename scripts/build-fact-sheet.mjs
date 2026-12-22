@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 const facts = JSON.parse(readFileSync('src/data/facts.json', 'utf8'));
-const chapters = { 1: 'How we got here', 2: 'The good news', 3: "What it's made of", 4: 'Your town (planned)' };
+const chapters = { 1: 'How we got here', 2: 'The good news', 3: "What it's made of", 4: 'Your town' };
 const how = { data: 'Calculated from the published data', page: 'Read on the source page', excerpt: 'Seen only in search excerpts, and not shown on the site yet' };
 let out = `# Fact sheet
 

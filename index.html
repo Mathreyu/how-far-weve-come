@@ -30,7 +30,7 @@
   <section id="panel" aria-label="Fact" hidden></section>
   <div id="text"></div>
 </main>
-<aside id="timeline" aria-label="Your progress"><div id="years"></div><div id="tally" hidden></div><div id="seen" hidden></div></aside>
+<aside id="timeline" aria-label="Your progress"><div id="years"></div><div id="tally" hidden></div><div id="seen" hidden></div><div id="meters" hidden></div></aside>
 <div id="veil" aria-hidden="true"></div>
 <nav aria-label="Walk">
   <button type="button" data-dir="-1" aria-label="Walk back to the previous stop or era">&#9664;</button>
@@ -39,11 +39,12 @@
 </nav>
 <dialog id="intro" aria-labelledby="intro-title">
   <h2 id="intro-title">How Far We've Come</h2>
-  <p>Walk from a village in 1800 to today. See what energy has done for people, how the world is changing, and what everyday things are made of.</p>
+  <p>Walk from a village in 1800 to today. See what energy has done for people, how the world is changing, and what everyday things are made of. Then choose how a small town gets its energy.</p>
   <p>Every fact has its sources and a catch.</p>
   <p class="how"><b>To walk:</b> tap the arrow buttons, use the arrow keys, or drag.</p>
   <div class="guess-row"><button class="main" type="button" id="start">Start in 1800</button><button type="button" id="start-text">Read it as text</button></div>
 </dialog>
+<dialog id="rules" aria-labelledby="rules-title"></dialog>
 <noscript><p class="noscript">This walk needs JavaScript. You can read every fact and its sources in the <a href="https://github.com/Mathreyu/how-far-weve-come/blob/main/FACT-SHEET.md">fact sheet</a>.</p></noscript>
 <script type="module" src="/src/main.js"></script>
 </body>

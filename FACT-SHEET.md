@@ -230,7 +230,7 @@ Generated from `src/data/facts.json`. Edit that file, then run `npm run facts`.
 - **Checked:** page
 - **Sources:** [Hess et al. 2011, American Journal of Public Health](https://ideas.repec.org/a/aph/ajpbhl/10.2105-ajph.2011.300233_6.html)
 
-## Chapter 4: Your town (planned)
+## Chapter 4: Your town
 
 ### Cleaner air from burning less fossil fuel would lengthen millions of lives, though estimates of how many differ widely.
 - **Figure:** About 1 to 9 million deaths a year (Studies of 2017 to 2019; World)

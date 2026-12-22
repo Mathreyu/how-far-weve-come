@@ -25,9 +25,9 @@ const vertexShader = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec
 
 // Miniature-style blur: sharp at the walker's depth, soft in front and far behind.
 const blurFrag = `
-  varying vec2 vUv; uniform sampler2D map, depthMap; uniform vec2 dir; uniform float near, far, focus, radius;
+  varying vec2 vUv; uniform sampler2D map, depthMap; uniform vec2 dir; uniform float near, far, focus, radius, depth;
   float dist(vec2 uv){ float d = texture2D(depthMap, uv).x; return near * far / (far - d * (far - near)); }
-  float coc(vec2 uv){ float z = dist(uv); return clamp(max((z - focus - 7.) / 34., (focus - 4. - z) / 6.), 0., 1.); }
+  float coc(vec2 uv){ float z = dist(uv); return clamp(max((z - focus - 7. * depth) / (34. * depth), (focus - 4. * depth - z) / (6. * depth)), 0., 1.); }
   void main(){
     float c = coc(vUv); vec3 sum = texture2D(map, vUv).rgb; float total = 1.;
     if (c > .02) for (int i = -6; i <= 6; i++) {
@@ -73,7 +73,7 @@ export function createRenderer(canvas) {
   const b = new THREE.WebGLRenderTarget(1, 1, { ...half, depthBuffer: false });
   const blur = pass(blurFrag, {
     map: { value: null }, depthMap: { value: world.depthTexture }, dir: { value: new THREE.Vector2() },
-    near: { value: 1 }, far: { value: 220 }, focus: { value: 20 }, radius: { value: 1 },
+    near: { value: 1 }, far: { value: 220 }, focus: { value: 20 }, radius: { value: 1 }, depth: { value: 1 },
   });
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.42, 0.7, 0.92);
   const finish = pass(finalFrag, { map: { value: b.texture }, lift: { value: new THREE.Color() }, colour: { value: 1.14 } });
@@ -96,13 +96,13 @@ export function createRenderer(canvas) {
       slow = dtMs > 42 && dtMs < 400 ? slow + 1 : Math.max(0, slow - 0.5);
       if (slow > 45 && quality > 0.5) { quality -= 0.25; slow = 0; apply(); }
     },
-    /** look: { lift: colour of the shadows, colour: how vivid the picture is } */
+    /** look: { lift: colour of the shadows, colour: how vivid the picture is, depth: how deep the sharp part is (1 = the lane) } */
     render(scene, camera, look) {
       gl.setRenderTarget(world); gl.render(scene, camera);
       const u = blur.material.uniforms;
       u.focus.value = Math.hypot(camera.position.z, camera.position.y - 1);
       u.radius.value = world.height * 0.0105;
-      u.map.value = world.texture; u.dir.value.set(1 / world.width, 0);
+      u.depth.value = look.depth ?? 1; u.map.value = world.texture; u.dir.value.set(1 / world.width, 0);
       gl.setRenderTarget(a); blur.render(gl);
       u.map.value = a.texture; u.dir.value.set(0, 1 / world.height);
       gl.setRenderTarget(b); blur.render(gl);

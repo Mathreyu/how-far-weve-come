@@ -8,7 +8,7 @@ import { createInput } from './engine/input.js';
 import { aimCamera, createCamera, createRenderer, halfWidth } from './engine/hdRenderer.js';
 import { crossing, nextTarget } from './engine/journey.js';
 import { ERAS } from './scenes/eras.js';
-import { CHAPTERS, FAIR, MADE, PLACES } from './scenes/places.js';
+import { CHAPTERS, FAIR, MADE, PLACES, TOWN } from './scenes/places.js';
 import { REMOVALS, removalFor } from './data/removals.js';
 import { guessFor } from './data/guesses.js';
 import { createTimeline } from './ui/timeline.js';
@@ -18,8 +18,10 @@ import still1970 from './art/era1970.webp';
 import stillToday from './art/eraToday.webp';
 import stillFair from './art/goodNews.webp';
 import stillMade from './art/madeOf.webp';
+import stillTown from './art/town.webp';
 import { answerCard, questionCard, summaryCard } from './ui/guessCard.js';
 import { entranceCard, key as readyKey, swapCard, swapSummary } from './ui/swapCard.js';
+import { createTownPlay } from './ui/townCard.js';
 import { createSeen, createTally } from './ui/tally.js';
 import { createOverlay } from './ui/overlay.js';
 import { renderFallback } from './ui/fallback.js';
@@ -33,7 +35,7 @@ const toggle = $('toggle');
 
 function showText(notice) {
   document.body.classList.add('reading');
-  if (!textRoot.firstChild || notice) renderFallback(textRoot, facts, { eras: ERAS.map((e, i) => ({ ...e, still: stills[i] })), fair: { ...FAIR, still: stillFair }, made: { ...MADE, still: stillMade }, notice });
+  if (!textRoot.firstChild || notice) renderFallback(textRoot, facts, { eras: ERAS.map((e, i) => ({ ...e, still: stills[i] })), fair: { ...FAIR, still: stillFair }, made: { ...MADE, still: stillMade }, town: { ...TOWN, still: stillTown }, notice });
   toggle.textContent = 'Back to the walk'; toggle.removeAttribute('aria-label'); $('era').textContent = document.title;
 }
 /** On phones the label shrinks to "Text"; style.css hides .long. */
@@ -59,6 +61,7 @@ if (!renderer) {
   const input = createInput(canvas, {
     buttons,
     onJump(dir) {
+      if (place.overview) { if (dir < 0) travel(index - 1, -1); return; }
       const to = nextTarget(target ?? state.x, dir, place.stops, place.bounds);
       // already at the edge: go straight through to the next era
       if (Math.abs(to - state.x) < 0.1) { const go = crossing(state, dir, place.bounds, index, PLACES.length); if (go) travel(index + go, go); } else target = to;
@@ -66,7 +69,9 @@ if (!renderer) {
   });
   // On wide screens the walker keeps right of centre, clear of the fact panel.
   let aside = 0; let half = 10;
+  let space = null; let goalSpace = null; let checked = 0; // see free()
   const resize = () => {
+    space = goalSpace = null;
     renderer.resize(innerWidth, innerHeight);
     const panelRight = (innerWidth >= 1100 ? 550 : Math.min(480, innerWidth * 0.46 + 28)) / innerWidth;
     half = halfWidth(renderer.aspect);
@@ -86,6 +91,7 @@ if (!renderer) {
   const hint = $('hint'); const veil = $('veil'); const wait = (ms) => new Promise((done) => setTimeout(done, ms));
   const guesses = new Map(); const tallyBar = createTally($('tally'), facts.find((f) => f.id === 'warming-now').claim);
   const modes = new Map(); let swap = null; const seenBar = createSeen($('seen'), REMOVALS, readyKey());
+  const town = createTownPlay({ meters: $('meters'), dialog: $('rules'), facts: TOWN.factIds.map((id) => facts.find((f) => f.id === id)), onShow: (y) => { if (place.overview) place.show(y); }, reduced: () => reduced.matches, onAgain: () => travel(0, 1) });
   const menuButton = $('chapters'); const menuList = $('chapter-list');
   const openMenu = (open) => { menuList.hidden = !open; menuButton.setAttribute('aria-expanded', String(open)); };
   menuList.append(...CHAPTERS.map((c) => { const li = document.createElement('li'); const b = Object.assign(document.createElement('button'), { type: 'button', textContent: `${c.n}. ${c.title}` }); b.addEventListener('click', () => { openMenu(false); if (document.body.classList.contains('reading')) { const h = $(`chapter-${c.n}`); h.scrollIntoView(); h.focus({ preventScroll: true }); return; } menuButton.focus(); if (PLACES[index].chapter !== c.n) travel(c.at, 1); }); li.append(b); return li; }));
@@ -94,8 +100,10 @@ if (!renderer) {
   addEventListener('pointerdown', (e) => { if (!e.target.closest?.('#menu')) openMenu(false); });
   const timeline = createTimeline($('years'), ERAS, (i) => { if (i !== index) travel(i, 1); });
   function arrive() {
-    const era = PLACES[index]; const fair = era.chapter === 2; const made = era.chapter === 3; document.body.classList.toggle('fair', fair || made); document.body.classList.toggle('made', made); $('years').hidden = fair || made; $('tally').hidden = !fair; $('seen').hidden = !made; $('era').textContent = era.title; hint.textContent = index ? era.hint : `${era.hint} Tap the arrows to walk on.`; hint.hidden = false;
-    shown = undefined; overlay.hide(); if (fair) { tallyBar.set(guesses); for (const id of guesses.keys()) place.reveal(id, true); } else if (made) { seenBar.set(modes); for (const [id, m] of modes) place.setMode(id, m, true); } else timeline.set(index); $('progress').textContent = '';
+    space = goalSpace = null;
+    const era = PLACES[index]; const fair = era.chapter === 2; const made = era.chapter === 3; const inTown = !!place.overview; document.body.classList.toggle('town', inTown); $('meters').hidden = !inTown; document.body.classList.toggle('fair', fair || made || inTown); document.body.classList.toggle('made', made); $('years').hidden = fair || made || inTown; $('tally').hidden = !fair; $('seen').hidden = !made; $('era').textContent = era.title; hint.textContent = index ? era.hint : `${era.hint} Tap the arrows to walk on.`; hint.hidden = false;
+    shown = undefined; overlay.hide(); if (fair) { tallyBar.set(guesses); for (const id of guesses.keys()) place.reveal(id, true); } else if (made) { seenBar.set(modes); for (const [id, m] of modes) place.setMode(id, m, true); } else if (!inTown) timeline.set(index); $('progress').textContent = '';
+    camera.clearViewOffset(); camera.aspect = 0; if (inTown) { hint.hidden = true; town.refresh(); overlay.show(town.card); }
   }
   arrive();
   addEventListener('hashchange', () => { const i = PLACES.findIndex((e) => e.id === location.hash.slice(1)); if (i >= 0 && i !== index) travel(i, 1); });
@@ -113,7 +121,7 @@ if (!renderer) {
   }
   function showStop(key) {
     if (key === 'summary') return overlay.show(summaryCard(guesses, () => travel(index + 1, 1)));
-    if (key === 'swaps') return overlay.show(swapSummary(() => travel(0, 1)));
+    if (key === 'swaps') return overlay.show(swapSummary(() => travel(index + 1, 1)));
     const fact = facts.find((f) => f.id === key); const g = guessFor(key);
     if (key === 'fossil-share') return overlay.show(entranceCard(fact));
     const r = removalFor(key);
@@ -139,10 +147,10 @@ if (!renderer) {
   /** The first and last places have nowhere further to go: say so on the button. */
   function ends() {
     const { min, max } = place.bounds;
-    buttons.forEach((b) => b.setAttribute('aria-disabled', String(b.dataset.dir < 0 ? index === 0 && state.x <= min + 0.05 : index === PLACES.length - 1 && state.x >= max - 0.05)));
+    buttons.forEach((b) => b.setAttribute('aria-disabled', String(b.dataset.dir < 0 ? index === 0 && !place.overview && state.x <= min + 0.05 : index === PLACES.length - 1 && (place.overview || state.x >= max - 0.05))));
   }
   function present() {
-    ends();
+    ends(); if (place.overview) { document.body.classList.remove('has-fact'); return; }
     const near = place.stops.find((s) => Math.abs(s.x - state.x) < NEAR);
     document.body.classList.toggle('has-fact', !!near);
     const key = near && (near.factId ?? near.kind);
@@ -159,9 +167,19 @@ if (!renderer) {
   $('start').addEventListener('click', () => intro.close());
   $('start-text').addEventListener('click', () => { intro.close(); toggle.click(); });
 
+  /** The part of the window the panels leave free, for the view over the town. Glides when a panel changes size. */
+  function free(dt) {
+    checked -= dt;
+    if (!goalSpace || !space || checked <= 0) {
+      checked = 200; const p = $('panel').getBoundingClientRect(); const bar = $('timeline').getBoundingClientRect(); const top = $('menu').getBoundingClientRect().bottom + 6; const phone = innerWidth <= 640;
+      goalSpace = phone ? { x: 0, y: p.bottom + 8, w: innerWidth, h: Math.max(120, bar.top - p.bottom - 16) } : { x: p.right + 8, y: top, w: Math.max(160, innerWidth - p.right - 16), h: Math.max(120, bar.top - top - 8) };
+    }
+    const f = !space || reduced.matches ? 1 : Math.min(1, dt / 260); space = Object.fromEntries(Object.keys(goalSpace).map((k) => [k, (space?.[k] ?? goalSpace[k]) + (goalSpace[k] - (space?.[k] ?? goalSpace[k])) * f])); return space;
+  }
+
   function draw(dt) {
     place.update(state, dt, { camX, half, still: reduced.matches });
-    aimCamera(camera, camX, renderer.aspect, study);
+    if (place.overview) place.aim(camera, innerWidth, innerHeight, free(dt)); else aimCamera(camera, camX, renderer.aspect, study);
     renderer.render(place.scene, camera, place.look);
   }
   const perf = (window.__perf = { frames: 0, since: performance.now() });
@@ -170,7 +188,7 @@ if (!renderer) {
     if (lost) return;
     const raw = now - last; const dt = safeDt(raw); last = now;
     if (!document.body.classList.contains('reading') && !busy) {
-      let dir = input.direction();
+      let dir = place.overview ? 0 : input.direction(); if (place.overview) { target = null; town.tick(raw < 1000 ? raw : 0); }
       if (dir) target = null;
       else if (target !== null) {
         dir = Math.sign(target - state.x);
@@ -197,7 +215,7 @@ if (!renderer) {
   if (import.meta.env.DEV) {
     window.__scene = {
       travel, get state() { return { ...state, era: PLACES[index].id, busy, camX, quality: renderer.quality, calls: renderer.info.render.calls }; },
-      go(x) { state = { x, facing: 1 }; camX = x - aside + 0.5; },
+      town, go(x) { state = { x, facing: 1 }; camX = x - aside + 0.5; },
       /** Average milliseconds to draw one frame, waiting for the graphics chip to finish. */
       cost(n = 40) {
         const g = canvas.getContext('webgl2'); const px = new Uint8Array(4); const t = performance.now();

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { runTown, PRESETS } from '../src/town/model.js';
+import { runTown, yearAt, PRESETS } from '../src/town/model.js';
 import { RULES, SETTINGS } from '../src/town/rules.js';
+import { endingOf, storyOf } from '../src/town/story.js';
 const NEEDS = ['power', 'heat', 'move', 'food'];
 const preset = (id) => runTown(PRESETS.find((p) => p.id === id).choices);
 const all = (v) => ({ coal: v, oil: v, gas: v });
@@ -57,4 +58,21 @@ describe('town model: behaviour', () => {
   it('every rule says whether it is measured or a judgement, and measured ones have a source', () => {
     for (const r of RULES) { expect(['measured', 'judgement']).toContain(r.kind); expect(r.text).toBeTruthy(); if (r.kind === 'measured') expect(r.sources.length).toBeGreaterThan(0); }
   });
+});
+
+describe('town model: story and moments in between', () => {
+  const plans = []; for (const v of [0, 30, 100]) for (const years of [0, 10, 60]) for (const pace of ['slow', 'fast']) plans.push({ cut: { coal: v, oil: 50, gas: v }, years, pace });
+  plans.push(...PRESETS.map((p) => p.choices));
+  it('every plan tells a story in order, starting at year 0, and has an ending', () => {
+    for (const c of plans) { const run = runTown(c); const s = storyOf(run, c); expect(s[0].year).toBe(0); expect(s.map((e) => e.year)).toEqual(s.map((e) => e.year).sort((a, b) => a - b)); const e = endingOf(run, c); expect(e.title && e.lines.length >= 4).toBeTruthy(); expect(JSON.stringify([s, e])).not.toMatch(/undefined|NaN/); }
+  });
+  it('the ending matches the numbers', () => {
+    const end = (id) => endingOf(preset(id), PRESETS.find((p) => p.id === id).choices).title;
+    expect(end('steady')).toContain('nothing ran short'); expect(end('rushed')).toContain('hard years'); expect(end('nothing')).toContain('nothing got cleaner');
+    const slow = { cut: all(100), years: 60, pace: 'slow' }; expect(endingOf(runTown(slow), slow).title).toContain('not caught up');
+  });
+  it('moments between years stay between them', () => {
+    const r = preset('rushed'); expect(yearAt(r, 4)).toEqual(r.years[4]); expect(yearAt(r, 4.5).heat).toBeCloseTo((r.years[4].heat + r.years[5].heat) / 2, 6); expect(yearAt(r, 99)).toEqual(r.years[60]); expect(yearAt(r, -1)).toEqual(r.years[0]);
+  });
+  it('clean energy plus the fuel left covers what is met', () => { for (const c of plans) for (const y of runTown(c).years) for (const n of ['power', 'heat', 'move']) { const fuel = ['coal', 'oil', 'gas'].reduce((s, f) => s + SETTINGS.mix[n][f] * y.left[f], 0); expect(y.clean[n] + fuel).toBeCloseTo(y[n], 6); } });
 });

@@ -1,44 +1,52 @@
-import { SETTINGS } from './rules.js';
-const NEEDS = { power: ['Power', 'The lights go out in some homes: there is less power than the town needs.', 'There is enough power for everyone again.'],
-  heat: ['Heat', 'Some homes are colder: heating is short.', 'Every home is warm again.'],
-  move: ['Travel', 'Fewer cars and lorries are moving: there is not enough fuel or charging yet.', 'The roads are busy again.'],
-  food: ['Food', 'Harvests shrink: there is less fertilizer, or less fuel to bring food in.', 'The fields and shops are full again.'],
-  materials: ['Materials', 'New plastic, medical supplies and steel run short: they are made from oil and coal.', 'There is enough new plastic and steel again.'] };
-export const NEED_NAMES = Object.fromEntries(Object.entries(NEEDS).map(([k, [name]]) => [k, name]));
-const list = (names) => names.map((n, i) => (i ? n.toLowerCase() : n)).join(', ').replace(/, ([^,]*)$/, ' and $1');
-const FULL = 98; // percent met that counts as "enough"
+import { warmingFor } from './model.js';
+import { BUILDS, SETTINGS as S, SOURCES } from './rules.js';
+const list = (names) => names.join(', ').replace(/, ([^,]*)$/, ' and $1');
+const cap = (t) => t[0].toUpperCase() + t.slice(1);
+export const money = (v) => `$${(Math.round(v / 100) * 100).toLocaleString('en-US')}`;
+const some = (v) => (v < 1 ? 'less than 1' : `about ${Math.round(v)}`);
+const degrees = (v) => (v < 0.005 ? 'less than 0.01°C' : `about ${v.toFixed(2)}°C`);
+const has = (t, id) => t.built[id] !== undefined;
+const SHORT = { water: 'clean water', clinic: 'the clinic', farm: 'fertilizer', stoves: 'clean stoves', school: 'the school', road: 'the paved road', power: 'the power station', homes: 'fridges and fans', factory: 'the factory' };
+export const nameOf = (id) => SHORT[id];
 
-/** What happens, in order: [{ year, text }]. The first line is always at year 0. */
-export function storyOf(run, { cut, years }) {
-  const total = cut.coal + cut.oil + cut.gas; const out = [];
-  out.push({ year: 0, text: !total ? 'The town keeps its coal, oil and gas. Everything runs as it does today.' : years ? 'Coal, oil and gas start to shrink, and replacements start to grow.' : 'The chosen fuels stop at once. Only what is already low-carbon, and any fuel you kept, still runs.' });
-  const downs = [];
-  for (const [k, [name, down, up]] of Object.entries(NEEDS)) {
-    let short = false;
-    for (const y of run.years) { if (!short && y[k] < FULL) { short = true; downs.push({ year: y.year, name, text: down }); } else if (short && y[k] >= FULL) { short = false; out.push({ year: y.year, text: up }); } }
-  }
-  // shortages that start together are told together
-  for (const year of new Set(downs.map((d) => d.year))) { const now = downs.filter((d) => d.year === year); if (now.length < 3) out.push(...now.map(({ text }) => ({ year, text }))); else out.push({ year, text: `${list(now.map((d) => d.name))} all run short, because the replacements are not ready yet.` }); }
-  for (const [k, text] of [['power', 'Three quarters of the town’s power is now low-carbon.'], ['heat', 'Half of the heat is now low-carbon.'], ['move', 'Half of all travel no longer needs oil or gas.'], ['materials', 'Half of new plastic and steel is now made without new oil or coal.']]) { const y = run.years.find((v) => v.clean[k] >= (k === 'power' ? 75 : 50)); if (y) out.push({ year: y.year, text }); }
-  const half = run.years.find((y) => y.pollution <= 50); if (half) out.push({ year: half.year, text: 'Air pollution from fossil fuels is down by half.' });
-  if (total && years > 0 && years < SETTINGS.length) out.push({ year: years, text: 'The cuts you chose are complete. Replacements keep growing where they are needed.' });
-  if (!total) out.push({ year: 30, text: 'Nothing has run short. The air is no cleaner, and the world is warmer.' });
-  return out.map((e, i) => ({ ...e, i })).sort((a, b) => a.year - b.year || a.i - b.i).map(({ year, text }) => ({ year, text }));
+/** What ten years brought: one line for each thing built, then what changed. */
+export function reportOf(before, after) {
+  const fresh = BUILDS.filter((b) => !has(before, b.id) && has(after, b.id)); const lines = fresh.map((b) => (b.id === 'power' && !after.power ? 'The nuclear power station is being built. It will be ready in the next 10 years.' : b.done));
+  if (!fresh.length) lines.push('The village saved its coins.');
+  if (after.power && !before.power && !fresh.some((b) => b.id === 'power')) lines.push('The nuclear power station is ready. The lights come on.');
+  if (has(after, 'clinic') && after.power && !(has(before, 'clinic') && before.power)) lines.push('With power, the clinic can keep vaccines cold and work at night.');
+  return lines;
+}
+export function changeOf(before, after) {
+  const saved = Math.round(after.saved - before.saved); const parts = [`Income went from ${money(before.income)} to ${money(after.income)} a person`];
+  if (after.life - before.life > 0.5) parts.push(`people now live to ${Math.round(after.life)}`);
+  return `${list(parts)}.${saved > 0 ? ` ${saved} more ${saved === 1 ? 'child' : 'children'} reached age 5 than in the old village.` : ''}`;
 }
 
-/** The ending: a headline and plain sentences about the visitor's own run. */
-export function endingOf(run, { cut }) {
-  const keys = Object.keys(NEEDS); const total = cut.coal + cut.oil + cut.gas; const { worst, end } = run;
-  const shortNow = keys.filter((k) => end[k] < FULL); const shortEver = keys.filter((k) => worst[k] < FULL); const names = (l) => l.map((k) => NEED_NAMES[k].toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1');
-  const title = !total ? 'Nothing ran short, and nothing got cleaner.' : shortNow.length ? 'After 60 years, replacements still had not caught up.' : shortEver.length ? 'It worked in the end, after some hard years.' : 'Your town changed, and nothing ran short.';
-  const lines = [];
-  if (shortNow.length) { const before = shortEver.filter((k) => !shortNow.includes(k)); lines.push(`Still short after 60 years: ${names(shortNow)}.${before.length ? ` Short for a time, then back to normal: ${names(before)}.` : ''}`); }
-  else if (shortEver.length) lines.push(`Short along the way: ${names(shortEver)}. The replacements arrived later than the cuts.`);
-  else if (total) lines.push('The replacements kept up with the cuts, so homes, farms and roads kept going.');
-  else lines.push('Fossil fuels kept every service running. That is the good they do today.');
-  lines.push(end.pollution < 0.5 ? 'There is no air pollution from fossil fuels any more.' : end.pollution < 99.5 ? `Air pollution from fossil fuels fell to ${Math.round(end.pollution)}% of today’s.` : 'Air pollution from fossil fuels stayed the same.');
-  lines.push(`If the whole world did the same, it would be ${end.warming.toFixed(1)}°C warmer than in the late 1800s, compared with ${SETTINGS.warmingNow.toFixed(1)}°C today.`);
-  const money = (v) => (v < 0.1 ? 'almost 0' : v < 1 ? v.toFixed(1) : String(Math.round(v)));
-  lines.push(`Cost of switching: ${end.transitionCost ? `about ${end.transitionCost.toFixed(1)}% of income` : 'none'}. Cost of the extra warming: somewhere between ${money(end.climateCost.low)}% and ${money(end.climateCost.high)}%, because experts disagree widely.`);
+/** The ending: a headline and plain sentences about the visitor's own town. */
+export function endingOf(town) {
+  const n = Object.keys(town.built).length; const start = S.start; const saved = Math.round(town.saved); const src = SOURCES.find((s) => s.id === town.source);
+  const title = n >= 7 ? 'Your village became a town.' : n ? 'Life is better than before.' : 'Fifty years passed, and little changed.'; const lines = [];
+  lines.push(saved ? `About ${saved} children grew up who would have died in the village as it was.` : 'As many children die young as before.');
+  lines.push(`Income rose from ${money(start.income)} to ${money(town.income)} a person${town.energy > 1.05 ? `, using ${Math.round(town.energy)} times as much energy` : ''}.`);
+  const missing = ['water', 'farm', 'clinic'].filter((id) => !has(town, id) || town.built[id] > 2);
+  if (missing.length && saved < 45) lines.push(`Order matters: ${list(missing.map(nameOf))} came late or never. Built early, health improvements can save about 57 children.`);
+  else if (town.income < 12000) lines.push('You put health first. More roads, power and work would have raised income further.');
+  else lines.push('Health came early and growth followed, so the town got much of both.');
+  const smoke = Math.round(S.smokePerDecade);
+  if (town.power) lines.push(`The cost: in the last 10 years, making power from ${src.name.toLowerCase()} is linked to ${some(town.powerDeaths)} ${town.powerDeaths < 1.5 ? 'death' : 'deaths'}. Smoky kitchens in the old village were linked to about ${smoke}.`);
+  if (!has(town, 'stoves')) lines.push(`Families still cook over smoky fires, linked to about ${smoke} deaths every 10 years.`);
+  lines.push(`If a billion people lived like this for 50 years, the world would be ${degrees(warmingFor(town))} warmer.`);
   return { title, lines };
+}
+
+/** What happens when everything that runs on coal, oil or gas stops at once. */
+export function offOf(town, off) {
+  const which = (s) => BUILDS.filter((b) => off.state[b.id] === s).map((b) => ({ road: 'traffic on the road', farm: 'the harvest' })[b.id] ?? nameOf(b.id)); const [stops, part, keeps] = ['stops', 'part', 'keeps'].map(which); const lines = [];
+  if (!stops.length && !part.length) return { title: 'Very little changes.', lines: ['Nothing you built runs on coal, oil or gas.'] };
+  if (stops.length) lines.push(`Stops: ${list(stops)}.`); if (part.length) lines.push(`Works less well: ${list(part)}.`); if (keeps.length) lines.push(`Keeps going: ${list(keeps)}.`);
+  lines.push(`Income falls from ${money(town.income)} to ${money(off.income)}, and people live to ${Math.round(off.life)} instead of ${Math.round(town.life)}.`);
+  lines.push(`New things are harder to get too. Most plastic starts as oil or gas, and most steel is made with coal. ${off.materials ? `With power, about ${off.materials}% of today’s new plastic and steel could still be made.` : 'The rest needs electricity, which has also stopped.'}`);
+  lines.push('This is a switch-off with nothing ready to replace it. It shows how much work these fuels do today, and why replacements need to come first.');
+  return { title: off.power ? 'The lights stay on, but much else stops.' : cap(town.power ? 'the lights go out, and much of the town stops.' : 'some of what you built stops.'), lines };
 }

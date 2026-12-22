@@ -1,119 +1,147 @@
 import { factCard } from './factCard.js';
-import { PRESETS, runTown, yearAt } from '../town/model.js';
-import { RULES, SETTINGS } from '../town/rules.js';
-import { endingOf, NEED_NAMES, storyOf } from '../town/story.js';
+import { blocked, buildOf, costOf, moment, newTown, play, sourceOf, step, still, switchingOff, switchOff } from '../town/model.js';
+import { BUILDS, PLANS, RULES, SETTINGS, SOURCES } from '../town/rules.js';
+import { changeOf, endingOf, money, nameOf, offOf, reportOf } from '../town/story.js';
 
 const el = (tag, className = '', text = '', props = {}) => Object.assign(document.createElement(tag), { className, textContent: text, ...props });
 const link = (s) => el('a', '', s.name, { href: s.url, target: '_blank', rel: 'noopener' });
 const button = (text, className, onClick) => { const b = el('button', className, text, { type: 'button' }); b.addEventListener('click', onClick); return b; };
-const FUELS = [['coal', 'Coal'], ['oil', 'Oil'], ['gas', 'Gas']];
-const YEARS = [[0, 'Overnight'], [10, '10 years'], [30, '30 years'], [60, '60 years']];
-const PACES = [['slow', 'Slow', 'the world’s pace today'], ['steady', 'Steady', 'twice today’s pace'], ['fast', 'Fast', 'the front-runners’ pace']];
-const MS_PER_YEAR = 380;
-const LENGTH = SETTINGS.length;
-const pct = (v) => `${Math.round(v)}%`;
-/** The figures that stay on screen. bar: 0 to 1. low: true when a need runs short. */
+const DECADES = SETTINGS.decades; const YEARS = DECADES * 10;
+const MS_PER_DECADE = 5200; const MS_OFF = 4200;
+const coins = (n) => `${n} ${n === 1 ? 'coin' : 'coins'}`;
+/** The figures that stay on screen. bar: 0 to 1. */
 export const METERS = [
-  ...Object.entries(NEED_NAMES).map(([k, label]) => ({ key: k, label, show: (y) => pct(y[k]), bar: (y) => y[k] / 100, low: (y) => y[k] < 98 })),
-  { key: 'health', label: 'Health', show: (y) => String(Math.round(y.health)), bar: (y) => y.health / 110, low: (y) => y.health < 98 },
-  { key: 'pollution', label: 'Air pollution', show: (y) => pct(y.pollution), bar: (y) => y.pollution / 100 },
-  { key: 'warming', label: 'Warming', show: (y) => `${y.warming.toFixed(1)}°C`, bar: (y) => y.warming / 3 },
-  { key: 'cost', label: 'Switch cost', show: (y) => `${y.transitionCost.toFixed(1)}%`, bar: (y) => y.transitionCost / 8 },
+  { key: 'energy', label: 'Energy', name: 'Energy per person', show: (y) => `×${y.energy > 1.05 && y.energy < 9.95 ? y.energy.toFixed(1) : Math.round(y.energy)}`, bar: (y) => y.energy / 22 },
+  { key: 'income', label: 'Income', name: 'Income per person', show: (y) => money(y.income), bar: (y) => y.income / 20000 },
+  { key: 'life', label: 'People live to', name: 'People live to', show: (y) => String(Math.round(y.life)), bar: (y) => (y.life - 50) / 30 },
+  { key: 'child', label: 'Reach age 5', name: 'Children reaching 5', show: (y) => `${(100 - y.child).toFixed(1)}%`, bar: (y) => (10 - y.child) / 10 },
+  { key: 'school', label: 'School years', name: 'Years of school', show: (y) => y.school.toFixed(1), bar: (y) => y.school / 12 },
+  { key: 'saved', label: 'Children saved', name: 'Children saved', show: (y) => String(Math.round(y.saved)), bar: (y) => y.saved / 60 },
 ];
-export const METER_KEY = 'Power, heat, travel, food and materials show how much of the need is met. Materials means new things made from oil and coal, such as plastic, medical supplies and steel. Health and air pollution are compared with 100 today. Switch cost is a share of income. Warming assumes the whole world makes the same choice.';
+export const METER_KEY = 'Energy is compared with the village at the start, and includes all energy used for homes, farms, roads and work. Income is per person per year, in today’s international dollars. “Reach age 5” is the share of children who live to their fifth birthday. “Children saved” counts those who would have died in the village as it was.';
 
 function ruleList(kind) {
   const list = el('ul', 'rule-list');
   for (const r of RULES.filter((x) => x.kind === kind)) { const li = el('li'); li.append(el('b', '', `${r.topic}: `), `${r.text} `); r.sources.forEach((s, i) => li.append(i ? '; ' : 'Sources: ', link(s))); list.append(li); }
   return list;
 }
-const rulesParts = (tag) => [el('p', '', 'The town is the world in miniature. Its results are illustrations, not forecasts.'), el('p', '', METER_KEY), el(tag, '', 'Measured'), ruleList('measured'), el(tag, '', 'Our judgement'), ruleList('judgement')];
-
-/** The five needs at their lowest and at the end. */
-function needsTable(run) {
-  const table = el('table', 'needs'); const head = el('tr'); for (const t of ['Need met', 'Hardest year', 'After 60 years']) head.append(el('th', '', t, { scope: 'col' })); const top = el('thead'); top.append(head); const body = el('tbody'); table.append(top, body);
-  for (const [k, name] of [...Object.entries(NEED_NAMES), ['health', 'Health (100 today)']]) { const tr = el('tr'); const show = (v) => (k === 'health' ? String(Math.round(v)) : pct(v)); tr.append(el('th', '', name, { scope: 'row' }), ...[run.worst[k], run.end[k]].map((v) => el('td', `${k === 'health' ? '' : 'need'}${v < 98 ? ' low' : ''}`.trim(), show(v)))); body.append(tr); }
+function costTable() {
+  const table = el('table', 'needs costs'); const head = el('tr'); for (const t of ['Build', 'Coins', 'Energy per person', 'What it does']) head.append(el('th', '', t, { scope: 'col' })); const top = el('thead'); top.append(head); const body = el('tbody'); table.append(top, body);
+  for (const b of BUILDS) { const tr = el('tr'); tr.append(el('th', '', b.name, { scope: 'row' }), el('td', '', String(b.cost)), el('td', '', `${b.energy} MWh`), el('td', '', b.gives)); body.append(tr); }
   return table;
 }
+const rulesParts = (tag) => [el('p', '', 'You have 50 years and a few coins every 10 years. The effects come from real studies where we found them. The village is an illustration, not a forecast.'), el('p', '', METER_KEY), el(tag, '', 'What you can build'), costTable(), el(tag, '', 'Measured'), ruleList('measured'), el(tag, '', 'Our judgement'), ruleList('judgement')];
 
-/** Chapter 4 for the text version: the four ready-made plans and every rule. */
-export function townText() {
-  const out = [el('p', '', 'In the animated version you choose how much coal, oil and gas a small town gives up, over how many years, and how fast replacements arrive. Here is what the four ready-made plans do.')];
-  for (const p of PRESETS) { const run = runTown(p.choices); const end = endingOf(run, p.choices); out.push(el('h3', 'place-name', p.name), el('p', '', describe(p.choices)), needsTable(run), el('p', '', end.title), ...end.lines.map((t) => el('p', '', t))); }
-  const rules = el('div', 'rules-text'); rules.append(el('h3', 'place-name', 'How this works'), ...rulesParts('h4')); out.push(rules, el('h3', 'place-name', 'The facts behind it')); return out;
+/** The village at the start, after 50 years and, when given, switched off. */
+function compareTable(end, off = null) {
+  const table = el('table', 'needs'); const cols = [newTown(), end, ...(off ? [off] : [])]; const head = el('tr'); for (const t of ['', 'At the start', 'After 50 years', ...(off ? ['Switched off'] : [])]) head.append(el(t ? 'th' : 'td', '', t, t ? { scope: 'col' } : {})); const top = el('thead'); top.append(head); const body = el('tbody'); table.append(top, body);
+  for (const m of METERS.filter((x) => !(off && ['school', 'saved'].includes(x.key)))) { const tr = el('tr'); tr.append(el('th', '', m.name, { scope: 'row' }), ...cols.map((c) => el('td', '', m.show(c)))); body.append(tr); }
+  return table;
 }
-/** One sentence saying what a plan is. */
-export function describe({ cut, years, pace }) {
-  const values = FUELS.map(([k]) => cut[k]); if (values.every((v) => v === 0)) return 'Keep all coal, oil and gas.';
-  if (values.every((v) => v === 100)) return `Stop using coal, oil and gas ${years ? `over ${years} years` : 'overnight'}. Replacements arrive at ${PACES.find(([k]) => k === pace)[2]}.`;
-  const what = values.every((v) => v === values[0]) ? `coal, oil and gas by ${values[0]}%` : FUELS.filter(([k]) => cut[k]).map(([k]) => `${k} by ${cut[k]}%`).join(', ').replace(/, ([^,]*)$/, ' and $1');
-  return `Cut ${what} ${years ? `over ${years} years` : 'overnight'}. Replacements arrive at ${PACES.find(([k]) => k === pace)[2]}.`;
+/** One sentence saying in what order a town was built. */
+export function describe({ turns, source }) {
+  const order = turns.map((t, i) => (t.length ? `years ${i * 10} to ${i * 10 + 10}: ${t.map((id) => nameOf(id).replace('the ', '')).join(', ')}` : '')).filter(Boolean).join('; ');
+  return order ? `${order[0].toUpperCase()}${order.slice(1)}.${turns.flat().includes('power') ? ` Power comes from ${sourceOf(source).name.toLowerCase()}.` : ''}` : 'Nothing is built.';
+}
+
+/** Chapter 4 for the text version: three sample towns and every rule. */
+export function townText() {
+  const out = [el('p', '', 'In the animated version you start with a village of 1,000 people who have very little energy. Every 10 years you choose what to build, and the village grows into a town. Here are three ways it can go.')];
+  for (const p of PLANS) { const end = play(p).at(-1); const off = switchOff(end); const story = endingOf(end); const stop = offOf(end, off); out.push(el('h3', 'place-name', p.name), el('p', '', describe(p)), compareTable(end), el('p', '', story.title), ...story.lines.map((t) => el('p', '', t)), el('p', '', `If all coal, oil and gas were then switched off: ${stop.lines.slice(0, -1).join(' ')}`)); }
+  out.push(el('p', '', offOf(play(PLANS[0]).at(-1), switchOff(play(PLANS[0]).at(-1))).lines.at(-1)));
+  const rules = el('div', 'rules-text'); rules.append(el('h3', 'place-name', 'How this works'), ...rulesParts('h4')); out.push(rules, el('h3', 'place-name', 'The facts behind it')); return out;
 }
 
 /**
- * The whole of chapter 4's controls. onShow(y) gets each moment of the run, to draw it.
+ * The whole of chapter 4's controls. onShow(y) gets each moment of the town, to draw it.
  * Returns the card, tick(ms) to move time on, and refresh() for when the scene is rebuilt.
  */
 export function createTownPlay({ meters, dialog, facts = [], onShow = () => {}, reduced = () => false, onAgain = () => {} }) {
-  let choices = structuredClone(PRESETS.find((p) => p.id === 'steady').choices); let run = runTown(choices); let story = []; let at = 0; let playing = false; let told = -1;
-  const card = el('article', 'fact town-card');
+  let past = [newTown()]; let turns = []; let picks = []; let source = 'gas'; let phase = 'choose'; let f = 0; let now;
+  const town = () => past.at(-1); const card = el('article', 'fact town-card');
+  const swap = (box, title) => { card.replaceChildren(box); if (card.parentElement) card.parentElement.scrollTop = 0; title.focus({ preventScroll: true }); };
 
   // ---- the figures
-  const list = el('dl', 'meters'); const cells = METERS.map((m) => { const cell = el('div', `gauge${m.key in NEED_NAMES ? ' need' : ''}`); const value = el('dd'); const bar = el('i', 'bar'); bar.setAttribute('aria-hidden', 'true'); cell.append(el('dt', '', m.label), value, bar); list.append(cell); return { m, cell, value, bar }; });
+  const list = el('dl', 'meters six'); const cells = METERS.map((m) => { const cell = el('div', 'gauge'); const value = el('dd'); const bar = el('i', 'bar'); bar.setAttribute('aria-hidden', 'true'); cell.append(el('dt', '', m.label), value, bar); list.append(cell); return { m, value, bar }; });
   const clock = el('p', 'clock'); meters.replaceChildren(clock, list);
-  function show(t) {
-    at = t; const y = yearAt(run, t); for (const { m, cell, value, bar } of cells) { const text = m.show(y); if (value.textContent !== text) value.textContent = text; bar.style.setProperty('--fill', Math.min(1, Math.max(0, m.bar(y)))); cell.classList.toggle('low', !!m.low?.(y)); }
-    const label = t === 0 && !playing && !ended ? 'Today' : `Year ${Math.floor(t)} of ${LENGTH}`; if (clock.textContent !== label) clock.textContent = label; onShow(y);
+  function show(y, label = `Year ${Math.floor(y.year + 0.001)} of ${YEARS}`) {
+    now = [y, label]; for (const { m, value, bar } of cells) { const text = m.show(y); if (value.textContent !== text) value.textContent = text; bar.style.setProperty('--fill', Math.min(1, Math.max(0, m.bar(y)))); }
+    if (clock.textContent !== label) clock.textContent = label; onShow(y);
   }
-  const today = () => { const before = run; run = runTown({ cut: { coal: 0, oil: 0, gas: 0 }, years: 60, pace: 'slow' }); show(0); run = before; };
 
   // ---- choosing
-  const setup = el('div', 'setup'); const plans = el('div', 'plans'); plans.setAttribute('role', 'group'); plans.setAttribute('aria-label', 'Ready-made plans');
-  const planButtons = PRESETS.map((p) => { const b = button(p.name, '', () => { choices = structuredClone(p.choices); sync(); }); plans.append(b); return [p, b]; });
-  const summary = el('p', 'plan-line'); summary.setAttribute('role', 'status');
-  const own = el('details', 'own'); own.append(el('summary', '', 'Change the plan'));
-  const sliders = FUELS.map(([k, name]) => { const row = el('div', 'slide'); const input = el('input', '', '', { type: 'range', id: `cut-${k}`, min: 0, max: 100, step: 10 }); const out = el('output'); out.htmlFor = input.id; out.setAttribute('aria-live', 'off'); row.append(el('label', '', `Cut ${name.toLowerCase()} by`, { htmlFor: input.id }), out, input); input.addEventListener('input', () => { choices.cut[k] = Number(input.value); sync(); }); own.append(row); return { k, input, out }; });
-  const pickRow = (label, options, key) => { const group = el('div', 'pick'); group.setAttribute('role', 'group'); const id = `pick-${key}`; group.setAttribute('aria-labelledby', id); const row = el('div', 'pick-row'); const list = options.map(([v, text]) => { const b = button(text, '', () => { choices[key] = v; sync(); }); row.append(b); return [v, b]; }); group.append(el('p', 'pick-label', label, { id }), row); own.append(group); return list; };
-  const yearButtons = pickRow('How long the cuts take', YEARS, 'years'); const paceButtons = pickRow('How fast replacements arrive', PACES, 'pace');
   const rulesButton = () => button('How this works', '', () => { dialog.showModal(); dialog.scrollTop = 0; });
-  const go = el('div', 'guess-row'); go.append(button('Play 60 years', 'main', play), rulesButton());
-  const setupTitle = el('h2', 'claim', 'How should this town get its energy?', { tabIndex: -1 });
-  setup.append(setupTitle, el('p', 'intro-line', 'It starts with the world’s energy mix today. Pick a plan, or make your own.'), plans, summary, go, own);
-  const same = (a, b) => a.years === b.years && a.pace === b.pace && FUELS.every(([k]) => a.cut[k] === b.cut[k]);
-  function sync() {
-    for (const [p, b] of planButtons) b.setAttribute('aria-pressed', String(same(p.choices, choices))); summary.textContent = describe(choices);
-    for (const { k, input, out } of sliders) { input.value = choices.cut[k]; out.textContent = `${choices.cut[k]}%`; input.setAttribute('aria-valuetext', `${choices.cut[k]}%`); }
-    for (const [v, b] of yearButtons) b.setAttribute('aria-pressed', String(choices.years === v)); for (const [v, b] of paceButtons) b.setAttribute('aria-pressed', String(choices.pace === v));
+  function choose() {
+    phase = 'choose'; picks = []; const t = town(); show(still(t)); const first = t.decade === 0; const box = el('div', 'setup');
+    const title = el('h2', 'claim', first ? 'What should this village build first?' : 'What should it build next?', { tabIndex: -1 }); box.append(title);
+    if (first) box.append(el('p', 'intro-line', '1,000 people live here with very little energy. 6 in every 100 children die before age 5. You have 50 years.'));
+    else { const news = el('div', 'news'); news.append(el('p', '', `The last 10 years: ${reportOf(past.at(-2), t).join(' ')}`), el('p', '', changeOf(past.at(-2), t))); box.append(news); }
+    const purse = el('p', 'purse'); purse.setAttribute('role', 'status'); const rows = el('div', 'builds'); rows.setAttribute('role', 'group'); rows.setAttribute('aria-label', 'What to build');
+    const makers = BUILDS.filter((b) => t.built[b.id] === undefined).map((b) => {
+      const row = el('button', 'build', '', { type: 'button' }); const cost = el('span', 'cost'); const says = el('span', 'says'); row.append(el('b', '', b.name), cost, says); rows.append(row);
+      row.addEventListener('click', () => { if (picks.includes(b.id)) picks = picks.filter((p) => p !== b.id); else if (!blocked(t, picks, b.id, source)) picks.push(b.id); else return; tidy(); sync(); }); return { b, row, cost, says };
+    });
+    const pick = el('div', 'pick'); pick.setAttribute('role', 'group'); pick.setAttribute('aria-labelledby', 'pick-source'); const pickRow = el('div', 'pick-row'); const note = el('p', 'note'); note.setAttribute('role', 'status');
+    const kinds = SOURCES.map((s) => { const b = button(s.name, '', () => { source = s.id; if (!picks.includes('power') && !blocked(t, picks, 'power', source)) picks.push('power'); tidy(); sync(); }); pickRow.append(b); return { s, b }; });
+    pick.append(el('p', 'pick-label', 'What should the power station run on?', { id: 'pick-source' }), pickRow, note); if (t.built.power === undefined) { const at = makers.find((m) => m.b.id === 'power').row; at.after(pick); }
+    const go = el('div', 'tools'); const next = button('', 'main', () => run()); go.append(purse, next); box.append(go, rows);
+    if (t.built.power !== undefined) box.append(el('p', 'note', `Power comes from ${sourceOf(t.source).name.toLowerCase()}.${t.power ? '' : ' The power station is still being built.'}`));
+    box.append(rulesButton());
+    /** Drops anything that no longer fits after a change, such as fridges without a power station. */
+    function tidy() { const keep = []; for (const id of BUILDS.map((b) => b.id).filter((id) => picks.includes(id))) if (!blocked(t, keep, id, source)) keep.push(id); picks = keep; }
+    function sync() {
+      const left = t.coins - picks.reduce((sum, id) => sum + costOf(id, source), 0); purse.textContent = `${coins(left)} left`; purse.style.setProperty('--n', left);
+      for (const { b, row, cost, says } of makers) { const on = picks.includes(b.id); const why = on ? '' : blocked(t, picks, b.id, source); row.setAttribute('aria-pressed', String(on)); row.setAttribute('aria-disabled', String(!!why)); cost.textContent = coins(costOf(b.id, source)); says.textContent = why && why !== 'Not enough coins' ? why : b.gives; }
+      const canPower = picks.includes('power') || t.coins >= buildOf('power').cost; pick.hidden = !canPower; for (const { s, b } of kinds) b.setAttribute('aria-pressed', String(s.id === source && picks.includes('power')));
+      const why = picks.includes('power') ? '' : blocked(t, picks, 'power', source); note.textContent = `${sourceOf(source).name}: ${sourceOf(source).note}${why && why !== 'built' ? ` ${why}.` : ''}`;
+      next.classList.toggle('main', !!picks.length); next.textContent = picks.length ? 'Build, then 10 years pass' : 'Save coins for 10 years';
+    }
+    sync(); return { box, title };
   }
 
-  // ---- playing
-  let ended = false; const live = el('div', 'live'); const liveTitle = el('h2', 'claim', '', { tabIndex: -1 }); const lines = el('div', 'lines'); live.append(liveTitle, lines, button('Skip to the end', '', finish));
-  function tell() {
-    const past = story.filter((e) => e.year <= at + 0.001); if (past.length === told) return; told = past.length;
-    const year = past.at(-1).year; lines.replaceChildren(...past.filter((e) => e.year === year).map((e) => el('p', '', e.text)));
+  // ---- ten years pass
+  const live = el('div', 'live'); const liveTitle = el('h2', 'claim', '', { tabIndex: -1 }); const lines = el('div', 'lines'); live.append(liveTitle, lines, button('Skip ahead', '', () => settle()));
+  function run() {
+    const t = town(); past.push(step(t, picks, source)); turns.push([...picks]); f = 0; phase = 'playing'; if (reduced()) return settle();
+    liveTitle.textContent = `Years ${t.decade * 10} to ${t.decade * 10 + 10}`; lines.replaceChildren(...reportOf(t, town()).map((text) => el('p', '', text))); show(moment(t, town(), 0)); swap(live, liveTitle);
   }
-  function play() {
-    run = runTown(choices); story = storyOf(run, choices); told = -1; ended = false;
-    if (reduced()) return finish();
-    playing = true; liveTitle.textContent = describe(choices); show(0); tell(); card.replaceChildren(live); liveTitle.focus({ preventScroll: true });
+  function settle() {
+    if (phase === 'switching') return finishOff();
+    if (town().decade === DECADES) return finish(); const { box, title } = choose(); swap(box, title);
+  }
+
+  // ---- the ending
+  const last = () => { const row = el('div', 'guess-row'); row.append(rulesButton(), button('Walk again from 1800', '', onAgain)); return row; };
+  const again = () => { past = [newTown()]; turns = []; source = 'gas'; const { box, title } = choose(); swap(box, title); };
+  const facts_ = () => { const more = el('details', 'own'); more.append(el('summary', '', 'The facts behind the town')); for (const x of facts) more.append(factCard(x, 'h3')); return more; };
+  function lookBack() {
+    const look = el('div', 'slide'); const input = el('input', '', '', { type: 'range', id: 'look-back', min: 0, max: YEARS, step: 1, value: YEARS }); const out = el('output', '', `Year ${YEARS}`); out.htmlFor = 'look-back'; out.setAttribute('aria-live', 'off');
+    input.addEventListener('input', () => { const y = Number(input.value); const i = Math.min(DECADES - 1, Math.floor(y / 10)); out.textContent = `Year ${y}`; input.setAttribute('aria-valuetext', `Year ${y}`); show(moment(past[i], past[i + 1], y / 10 - i)); });
+    look.append(el('label', '', 'Watch it grow again', { htmlFor: 'look-back' }), out, input); return look;
   }
   function finish() {
-    playing = false; ended = true; show(LENGTH); const end = endingOf(run, choices); const title = el('h2', 'claim', end.title, { tabIndex: -1 }); const box = el('div', 'ending');
-    const look = el('div', 'slide'); const input = el('input', '', '', { type: 'range', id: 'look-back', min: 0, max: LENGTH, step: 1, value: LENGTH }); const out = el('output', '', `Year ${LENGTH}`); out.htmlFor = 'look-back'; out.setAttribute('aria-live', 'off');
-    const said = el('p', 'said'); input.addEventListener('input', () => { const y = Number(input.value); out.textContent = `Year ${y}`; input.setAttribute('aria-valuetext', `Year ${y}`); show(y); const last = story.filter((e) => e.year <= y).at(-1); said.textContent = `Year ${last.year}: ${last.text}`; });
-    look.append(el('label', '', 'Look back at any year', { htmlFor: 'look-back' }), out, input);
-    const more = el('details', 'own'); more.append(el('summary', '', 'The facts behind the town')); for (const f of facts) more.append(factCard(f, 'h3'));
-    const row = el('div', 'guess-row'); row.append(button('Try another plan', 'main', () => { ended = false; card.replaceChildren(setup); today(); setupTitle.focus({ preventScroll: true }); }), rulesButton());
-    box.append(title, el('p', 'plan-line', describe(choices)), needsTable(run), row, look, said, ...end.lines.map((t) => el('p', '', t)), el('p', 'catch', 'This is a simple model, not a forecast. Real places differ, and people keep inventing things.'), more, button('Walk again from 1800', '', onAgain));
-    box.querySelector('.catch').prepend(el('b', '', 'The catch '));
-    card.replaceChildren(box); if (card.parentElement) card.parentElement.scrollTop = 0; title.focus({ preventScroll: true });
+    phase = 'end'; const t = town(); show(still(t)); const end = endingOf(t); const box = el('div', 'ending'); const title = el('h2', 'claim', end.title, { tabIndex: -1 });
+    const row = el('div', 'guess-row'); if (Object.values(switchOff(t).state).some((s) => s !== 'keeps')) row.append(button('What if we switched it all off?', 'main', turnOff)); row.append(button('Build another town', '', again));
+    const trap = el('p', 'catch', 'This is a good run: no wars, no epidemics and no debt. Few real places have grown this fast.'); trap.prepend(el('b', '', 'The catch '));
+    box.append(title, compareTable(t), row, lookBack(), ...end.lines.map((text) => el('p', '', text)), trap, facts_(), last()); swap(box, title);
   }
+  function turnOff() {
+    phase = 'switching'; f = 0; if (reduced()) return finishOff(); liveTitle.textContent = 'Coal, oil and gas stop.'; lines.replaceChildren(el('p', '', 'Everything that runs on them winds down, and nothing is ready to replace it.')); show(switchingOff(town(), 0), 'Switching off'); swap(live, liveTitle);
+  }
+  function finishOff() {
+    phase = 'off'; const t = town(); const off = switchOff(t); show(switchingOff(t, 1), 'Switched off'); const story = offOf(t, off); const box = el('div', 'ending'); const title = el('h2', 'claim', story.title, { tabIndex: -1 });
+    const row = el('div', 'guess-row'); row.append(button('Switch it back on', 'main', finish), button('Build another town', '', again)); box.append(title, compareTable(t, off), row, ...story.lines.map((text) => el('p', '', text)), facts_(), last()); swap(box, title);
+  }
+
   const close = button('Close', 'main', () => dialog.close()); dialog.replaceChildren(el('h2', '', 'How this works', { id: 'rules-title' }), close, ...rulesParts('h3'));
-  sync(); card.append(setup); today();
+  card.append(choose().box);
   return {
     card,
-    tick(ms) { if (!playing) return; const t = Math.min(LENGTH, at + ms / MS_PER_YEAR); show(t); tell(); if (t >= LENGTH) finish(); },
-    refresh() { if (playing || ended) show(at); else today(); },
-    get state() { return { at, playing, ended, choices: structuredClone(choices) }; },
+    tick(ms) {
+      if (phase === 'playing') { f = Math.min(1, f + ms / MS_PER_DECADE); show(moment(past.at(-2), town(), f)); if (f >= 1) settle(); }
+      else if (phase === 'switching') { f = Math.min(1, f + ms / MS_OFF); show(switchingOff(town(), f), 'Switching off'); if (f >= 1) finishOff(); }
+    },
+    refresh() { show(...now); },
+    get state() { return { phase, decade: town().decade, picks: [...picks], source, turns: structuredClone(turns), town: town() }; },
   };
 }

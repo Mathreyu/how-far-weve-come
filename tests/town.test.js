@@ -1,94 +1,46 @@
 import { describe, it, expect } from 'vitest';
-import { runTown, yearAt, PRESETS } from '../src/town/model.js';
-import { RULES, SETTINGS } from '../src/town/rules.js';
-import { endingOf, storyOf } from '../src/town/story.js';
-const NEEDS = ['power', 'heat', 'move', 'food', 'materials'];
-const preset = (id) => runTown(PRESETS.find((p) => p.id === id).choices);
-const all = (v) => ({ coal: v, oil: v, gas: v });
-const worst = (r) => Math.min(...NEEDS.map((n) => r.worst[n]));
-
-describe('town model: fairness rules', () => {
-  it('changing nothing keeps every service, but warming and air pollution go on', () => {
-    const r = preset('nothing');
-    expect(worst(r)).toBe(100);
-    expect(r.end.pollution).toBeCloseTo(100, 6);
-    expect(r.end.warming).toBeGreaterThan(preset('steady').end.warming + 0.3);
-    expect(r.end.climateCost.high).toBeGreaterThan(r.end.climateCost.low);
+import { blocked, costOf, lifeFor, moment, newTown, play, step, still, switchOff, warmingFor } from '../src/town/model.js';
+import { BUILDS, PLANS, RULES, SETTINGS as S, SOURCES } from '../src/town/rules.js';
+const plan = (id) => play(PLANS.find((p) => p.id === id)).at(-1);
+/** Every way to spend coins whenever possible, as in the approved rules. */
+function everyGame(source) {
+  const ends = []; const walk = (t) => { if (t.decade === S.decades) return ends.push(t); const sets = new Map(); const grow = (picks) => { const more = BUILDS.filter((b) => !blocked(t, picks, b.id, source)); if (!more.length) sets.set([...picks].sort().join(), picks); for (const b of more) grow([...picks, b.id]); }; grow([]); for (const p of sets.values()) walk(step(t, p, source)); };
+  walk(newTown()); return ends;
+}
+describe('town: the approved results', () => {
+  it('growth first is richest, health first saves most children', () => {
+    const g = plan('growth'); const h = plan('health'); const o = plan('only');
+    expect([g, h, o].map((t) => Math.round(t.saved))).toEqual([14, 57, 54]);
+    expect(g.income).toBeCloseTo(19043, -1); expect(h.income).toBeCloseTo(15595, -1); expect(o.income).toBeCloseTo(7636, -1);
+    expect(g.life).toBeCloseTo(73.1, 0); expect(warmingFor(h)).toBeLessThan(0.1);
   });
-  it('cutting faster than replacements arrive causes shortages', () => {
-    expect(worst(preset('rushed'))).toBeLessThan(70);
-    expect(worst(preset('tonight'))).toBeLessThan(worst(preset('rushed')));
-  });
-  it('a well-paced change succeeds: nothing runs short, air is cleaner, warming is lower', () => {
-    const r = preset('steady');
-    expect(worst(r)).toBeGreaterThanOrEqual(99);
-    expect(r.end.health).toBeGreaterThan(100);
-    expect(r.end.pollution).toBeLessThan(20);
-    expect(r.end.transitionCost).toBeGreaterThan(0);
-  });
-  it('never gives a free win: every preset has a downside', () => {
-    for (const p of PRESETS) { const r = runTown(p.choices); expect(worst(r) < 99 || r.end.transitionCost > 0 || r.end.warming > 2).toBe(true); }
+  it('every game improves the village, and the order matters', () => {
+    const ends = everyGame('gas'); expect(ends.length).toBeGreaterThan(400);
+    for (const t of ends) { expect(t.income).toBeGreaterThan(S.start.income * 2); expect(t.saved).toBeGreaterThan(5); expect(t.life).toBeGreaterThanOrEqual(newTown().life); expect(t.coins).toBeGreaterThanOrEqual(0); }
+    const saved = ends.map((t) => t.saved); expect(Math.max(...saved)).toBeGreaterThan(Math.min(...saved) * 3); expect(ends.some((t) => Object.keys(t.built).length < 9)).toBe(true);
   });
 });
-
-describe('town model: behaviour', () => {
-  it('more time and faster replacements never make a shortage worse', () => {
-    for (const cut of [25, 50, 90, 100]) for (const pace of ['slow', 'steady', 'fast']) {
-      const w = [0, 10, 30, 60].map((years) => worst(runTown({ cut: all(cut), years, pace })));
-      expect(w).toEqual([...w].sort((a, b) => a - b));
-    }
-    for (const years of [0, 10, 30, 60]) { const w = ['slow', 'steady', 'fast'].map((pace) => worst(runTown({ cut: all(100), years, pace }))); expect(w).toEqual([...w].sort((a, b) => a - b)); }
+describe('town: rules of play', () => {
+  it('building nothing changes almost nothing', () => { const t = play({ turns: [[], [], [], [], []] }).at(-1); expect(t.life).toBe(newTown().life); expect(t.saved).toBe(0); expect(t.energy).toBe(1); expect(t.income).toBeLessThan(4100); expect(t.coins).toBe(10); });
+  it('coins, order and one power source are respected', () => {
+    const t = newTown(); expect(blocked(t, [], 'factory')).toContain('Needs'); expect(blocked(t, [], 'homes')).toContain('power'); expect(blocked(t, [], 'power', 'gas')).toBe('Not enough coins'); expect(blocked(t, ['clinic'], 'water')).toBe('Not enough coins'); expect(() => step(t, ['clinic', 'water'])).toThrow(); expect(blocked(t, ['water'], 'water')).toBe('built');
   });
-  it('cutting more never adds warming, and cutting coal cleans the air more than cutting gas', () => {
-    const w = [0, 25, 50, 75, 100].map((c) => runTown({ cut: all(c), years: 30, pace: 'steady' }).end.warming);
-    expect(w).toEqual([...w].sort((a, b) => b - a));
-    const only = (f) => runTown({ cut: { ...all(0), [f]: 100 }, years: 30, pace: 'steady' }).end.pollution;
-    expect(only('coal')).toBeLessThan(only('gas'));
+  it('energy raises income only: life and schooling come from what is built', () => { const t = play({ turns: [['road'], ['power'], [], [], []], source: 'gas' }).at(-1); expect(t.income).toBeGreaterThan(8000); expect(t.life).toBe(newTown().life); expect(t.school).toBe(S.start.school); });
+  it('power sources differ in cost, timing and harm, not in benefit', () => {
+    const run = (s) => play({ turns: [[], ['power'], [], [], []], source: s }); const [coal, gas, hydro, nuclear, wind] = SOURCES.map((s) => run(s.id));
+    expect(nuclear[2].power).toBe(false); expect(nuclear[3].power).toBe(true); for (const r of [gas, hydro, wind]) expect(r.at(-1).income).toBeCloseTo(coal.at(-1).income, 6); expect(coal.at(-1).powerDeaths).toBeGreaterThan(gas.at(-1).powerDeaths * 5); expect(coal.at(-1).co2).toBeGreaterThan(gas.at(-1).co2); expect(wind.at(-1).co2).toBeLessThan(gas.at(-1).co2 / 10);
+    expect(costOf('power', 'wind')).toBe(4); expect(costOf('factory', 'hydro')).toBe(4); expect(costOf('factory', 'gas')).toBe(3); const late = play({ turns: [[], [], [], []], source: 'gas' }).at(-1); expect(blocked(late, [], 'power', 'nuclear')).toContain('ready');
   });
-  it('stays within bounds for every choice', () => {
-    for (const coal of [0, 50, 100]) for (const oil of [0, 50, 100]) for (const gas of [0, 50, 100]) for (const years of [0, 10, 30, 60]) for (const pace of ['slow', 'steady', 'fast']) {
-      const r = runTown({ cut: { coal, oil, gas }, years, pace });
-      expect(r.years).toHaveLength(SETTINGS.length + 1);
-      for (const y of r.years) { for (const n of NEEDS) { expect(y[n]).toBeGreaterThanOrEqual(0); expect(y[n]).toBeLessThanOrEqual(100.001); } expect(Number.isFinite(y.warming + y.health + y.transitionCost)).toBe(true); }
-    }
-  });
-  it('today adds up: each need is met in full by its sources', () => {
-    for (const mix of Object.values(SETTINGS.mix)) expect(Object.values(mix).reduce((a, b) => a + b, 0)).toBeCloseTo(100, 5);
-  });
-  it('every rule says whether it is measured or a judgement, and measured ones have a source', () => {
-    for (const r of RULES) { expect(['measured', 'judgement']).toContain(r.kind); expect(r.text).toBeTruthy(); if (r.kind === 'measured') expect(r.sources.length).toBeGreaterThan(0); }
-  });
+  it('kitchen smoke does far more harm than even a coal power station', () => { const t = play({ ...PLANS[0], source: 'coal' }).at(-1); expect(t.powerDeaths).toBeLessThan(S.smokePerDecade / 5); expect(t.powerDeaths).toBeGreaterThan(0.5); });
+  it('people live longer where more children survive', () => { let last = 99; for (let c = 0; c < 12; c += 0.1) { const l = lifeFor(c); expect(l).toBeLessThanOrEqual(last); last = l; } });
 });
-
-describe('town model: fossil fuels as raw material', () => {
-  const S = SETTINGS;
-  it('uses no more of a fuel than the plan leaves', () => {
-    for (const cut of [0, 30, 60, 90, 95, 100]) for (const years of [0, 10, 30, 60]) for (const pace of ['slow', 'steady', 'fast']) for (const y of runTown({ cut: all(cut), years, pace }).years) {
-      for (const [f, goods, level] of [['oil', 'plastics', y.plastics], ['coal', 'steel', y.steel]]) {
-        const raw = S.raw[f] / 100; const swapped = Math.min((S.pace[pace][goods] * y.year) / S.mix[goods][f], 1 - y.left[f]); const clean = (S.mix[goods].other + S.mix[goods][f] * swapped) * (y.power / 100);
-        expect(((level - clean) / S.mix[goods][f]) * raw + y.burn[f] * (1 - raw)).toBeLessThanOrEqual(y.left[f] + 1e-9);
-      }
-    }
+describe('town: switching off', () => {
+  it('takes back most of the gains, less so with clean power, never below the start', () => {
+    for (const s of SOURCES) { const plan = s.id === 'hydro' || s.extra ? { turns: [['road'], [], ['power'], ['clinic', 'water'], ['farm', 'stoves', 'homes']], source: s.id } : { ...PLANS[0], source: s.id }; const t = play(plan).at(-1); const off = switchOff(t); expect(off.income).toBeLessThan(t.income); expect(off.child).toBeGreaterThan(t.child); expect(off.child).toBeLessThan(S.start.child); expect(off.energy).toBeGreaterThanOrEqual(1); expect(off.state.road).toBe('stops'); expect(off.state.power).toBe(s.fossil ? 'stops' : 'keeps'); expect(off.materials).toBe(s.fossil ? 0 : 20); }
   });
-  it('switching off overnight stops almost all new plastic and most new steel', () => { const y = preset('tonight').years[0]; expect(y.plastics).toBeLessThan(10); expect(y.steel).toBeLessThan(30); expect(y.materials).toBeCloseTo((y.plastics + y.steel) / 2, 6); });
-  it('cutting only oil hits plastic, cutting only coal hits steel', () => { const only = (f) => runTown({ cut: { ...all(0), [f]: 100 }, years: 0, pace: 'slow' }).years[0]; expect(only('oil').steel).toBeGreaterThan(only('oil').plastics + 50); expect(only('coal').plastics).toBeGreaterThan(only('coal').steel + 30); });
-  it('materials get fuel before cars and heating do', () => { const y = runTown({ cut: all(80), years: 0, pace: 'slow' }).years[0]; expect(y.plastics).toBeGreaterThan(90); expect(y.move).toBeLessThan(20); });
-  it('shortages of supplies lower health', () => { const y = preset('rushed').years[60]; expect(y.materials).toBeGreaterThan(98); const t = preset('tonight').years[60]; expect(t.health).toBeLessThan(108 - 0.09 * (100 - t.materials)); });
+  it('a village that built nothing has nothing to lose', () => { const t = play({ turns: [[], [], [], [], []] }).at(-1); const off = switchOff(t); expect(off.state).toEqual({}); expect(off.income).toBeCloseTo(t.income, 6); });
 });
-
-describe('town model: story and moments in between', () => {
-  const plans = []; for (const v of [0, 30, 100]) for (const years of [0, 10, 60]) for (const pace of ['slow', 'fast']) plans.push({ cut: { coal: v, oil: 50, gas: v }, years, pace });
-  plans.push(...PRESETS.map((p) => p.choices));
-  it('every plan tells a story in order, starting at year 0, and has an ending', () => {
-    for (const c of plans) { const run = runTown(c); const s = storyOf(run, c); expect(s[0].year).toBe(0); expect(s.map((e) => e.year)).toEqual(s.map((e) => e.year).sort((a, b) => a - b)); const e = endingOf(run, c); expect(e.title && e.lines.length >= 4).toBeTruthy(); expect(JSON.stringify([s, e])).not.toMatch(/undefined|NaN/); }
-  });
-  it('the ending matches the numbers', () => {
-    const end = (id) => endingOf(preset(id), PRESETS.find((p) => p.id === id).choices).title;
-    expect(end('steady')).toContain('nothing ran short'); expect(end('rushed')).toContain('hard years'); expect(end('nothing')).toContain('nothing got cleaner');
-    const slow = { cut: all(100), years: 60, pace: 'slow' }; expect(endingOf(runTown(slow), slow).title).toContain('not caught up');
-  });
-  it('moments between years stay between them', () => {
-    const r = preset('rushed'); expect(yearAt(r, 4)).toEqual(r.years[4]); expect(yearAt(r, 4.5).heat).toBeCloseTo((r.years[4].heat + r.years[5].heat) / 2, 6); expect(yearAt(r, 99)).toEqual(r.years[60]); expect(yearAt(r, -1)).toEqual(r.years[0]);
-  });
-  it('clean energy plus the fuel left covers what is met', () => { for (const c of plans) for (const y of runTown(c).years) for (const n of ['power', 'heat', 'move']) { const fuel = ['coal', 'oil', 'gas'].reduce((s, f) => s + SETTINGS.mix[n][f] * y.burn[f], 0); expect(y.clean[n] + fuel).toBeCloseTo(y[n], 6); } });
+describe('town: moments and rules', () => {
+  it('a decade starts and ends where it should, and buildings only grow', () => { const a = newTown(); const b = step(a, ['water', 'farm']); expect(moment(a, b, 0).income).toBe(a.income); expect(moment(a, b, 1).income).toBeCloseTo(b.income, 6); let last = -1; for (let f = 0; f <= 1.001; f += 0.05) { const m = moment(a, b, Math.min(1, f)); const g = m.grown.water + m.grown.farm; expect(g).toBeGreaterThanOrEqual(last); last = g; } expect(last).toBe(2); expect(still(b).grown.water).toBe(1); expect(still(b).grown.road).toBe(0); });
+  it('every rule says whether it is measured or a judgement, and measured ones have a source', () => { for (const r of RULES) { expect(['measured', 'judgement']).toContain(r.kind); if (r.kind === 'measured') expect(r.sources.length).toBeGreaterThan(0); } });
 });

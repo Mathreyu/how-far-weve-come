@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How Far We've Come</title>
+<meta name="description" content="A pixel-art walk through energy, progress and climate, with a source and a catch for every fact.">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://mathreyu.github.io/how-far-weve-come/">
+<meta name="theme-color" content="#1b1a2a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="How Far We've Come">
+<meta property="og:description" content="A pixel-art walk through energy, progress and climate, with a source and a catch for every fact.">
+<meta property="og:url" content="https://mathreyu.github.io/how-far-weve-come/">
+<meta property="og:image" content="https://mathreyu.github.io/how-far-weve-come/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pixel art of a fair on a sunny green, with a lighthouse, haystacks and a big wheel.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<header>
+  <h1 id="era">How Far We've Come</h1>
+  <p id="hint"></p>
+  <div id="menu"><button id="chapters" type="button" aria-expanded="false" aria-controls="chapter-list">Chapters</button><ul id="chapter-list" hidden></ul></div>
+  <button id="toggle" type="button"></button>
+</header>
+<main>
+  <section id="panel" aria-label="Fact" hidden></section>
+  <div id="text"></div>
+</main>
+<aside id="timeline" aria-label="Your progress"><div id="years"></div><div id="tally" hidden></div></aside>
+<div id="veil" aria-hidden="true"></div>
+<nav aria-label="Walk">
+  <button type="button" data-dir="-1" aria-label="Walk back to the previous stop or era">&#9664;</button>
+  <span id="progress" role="status"></span>
+  <button type="button" data-dir="1" aria-label="Walk on to the next stop or era">&#9654;</button>
+</nav>
+<dialog id="intro" aria-labelledby="intro-title">
+  <h2 id="intro-title">How Far We've Come</h2>
+  <p>Walk from a village in 1800 to a fair full of good news. See what energy has done for people, and how the world is changing.</p>
+  <p>Every fact has its sources and a catch.</p>
+  <p class="how"><b>To walk:</b> tap the arrow buttons, use the arrow keys, or drag.</p>
+  <div class="guess-row"><button class="main" type="button" id="start">Start in 1800</button><button type="button" id="start-text">Read it as text</button></div>
+</dialog>
+<noscript><p class="noscript">This walk needs JavaScript. You can read every fact and its sources in the <a href="https://github.com/Mathreyu/how-far-weve-come/blob/main/FACT-SHEET.md">fact sheet</a>.</p></noscript>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -8,12 +8,12 @@ import * as M from './modern.js';
 import { createStage } from './stage.js';
 import { addTerrain, hillAt } from './terrain.js';
 
-const bounds = { min: 1, max: 78 };
+const bounds = { min: 1, max: 88 };
 const stops = [
   { x: 6, factId: 'warming-now' }, { x: 15.5, factId: 'crop-yields' }, { x: 25.5, factId: 'disaster-deaths' }, { x: 35.5, factId: 'clean-costs' },
-  { x: 45.5, factId: 'decoupling' }, { x: 55.5, factId: 'worst-case' }, { x: 65.5, factId: 'richer-future' }, { x: 74.5, kind: 'summary' },
+  { x: 45.5, factId: 'decoupling' }, { x: 55.5, factId: 'worst-case' }, { x: 65.5, factId: 'richer-future' }, { x: 75.5, factId: 'sea-level' }, { x: 84.5, kind: 'summary' },
 ];
-const AREA = { x: -14, z: -16, w: 110, h: 25 };
+const AREA = { x: -14, z: -16, w: 120, h: 25 };
 const SHIFT = 3.1; // exhibits stand to the right of their stop, clear of the panel
 const SECONDS = 1.6; // how long an exhibit takes to show its answer
 
@@ -33,10 +33,10 @@ const rise = (o, from, to) => (t) => { o.scale.y = Math.max(0.001, from + (to - 
 export function createGoodNews() {
   const exhibits = new Map(); // factId to { at, goal, show(t) }
   const stage = createStage({
-    day: DAY, bounds, stops, start: 2, fog: [40, 165], shaftsAt: [4, 20, 50, 70], hero: { hat: null, mop: true, coat: 'sky', legs: 'denim', carry: 'satchel' }, kitOptions: { frame: ['stone1', 'white', 'white'], glow: '#ffc77a', shine: 0.95 },
+    day: DAY, bounds, stops, start: 2, fog: [40, 165], shaftsAt: [4, 20, 50, 70, 82], hero: { hat: null, mop: true, coat: 'sky', legs: 'denim', carry: 'satchel' }, kitOptions: { frame: ['stone1', 'white', 'white'], glow: '#ffc77a', shine: 0.95 },
     build(tools) {
       const { scene, kit, place, cast, stroller, chimney, onUpdate } = tools; M.modernise(kit); const rand = rng(77);
-      addTerrain(scene, AREA, S.paintGround(AREA, S.LUSH, ground), { middle: 40, ramp: S.LUSH });
+      addTerrain(scene, AREA, S.paintGround(AREA, S.LUSH, ground), { middle: 45, ramp: S.LUSH });
       const flat = (c, kind = 'plaster') => M.paint(c, kind);
       const white = flat('#f4f1e8'); const red = flat('#c8503f'); const teal = flat('#3f8f95'); const gold = flat('#e0ab48', 'metal'); const smog = flat('#6b6878'); const blue = flat('#3f6ea8'); const trim = flat('#8fa0ae', 'metal');
       const bulb = kit.lamp(null, '#ffd48a', 2.6); const beam = kit.lamp(null, '#fff0cf', 2.2);
@@ -93,13 +93,18 @@ export function createGoodNews() {
         const dome = new THREE.Mesh(new THREE.SphereGeometry(1.35, 18, 9, 0, Math.PI * 2, 0, Math.PI / 2), trim); dome.position.set(-1.5, 1.9, -0.4); dome.castShadow = true; const drum = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.4, 1.8, 18), white); drum.position.set(-1.5, 1.05, -0.4); const scope = box(0.4, 1.9, 0.4, kit.iron, { x: -0.9, y: 2.3, z: 0.2, rz: -0.7 }); g.add(drum, dome, scope);
         const now = box(0.95, 1, 0.95, gold, { x: 0.75, y: 0.2, z: 0.3 }); const then = new THREE.Group(); then.position.set(2.2, 0.2, 0.3); then.add(box(0.95, 1, 0.95, gold)); g.add(now, then); return rise(then, 1, 4.3);
       });
+      // the sea: a tide gauge on a quay, and water that climbs it
+      exhibit('sea-level', (g) => {
+        g.add(box(1.5, 0.9, 3, white, { x: -2.2, y: 0.2 }), box(0.9, 5.2, 0.3, white, { x: -2.2, y: 1.1, z: -0.4 })); for (let i = 0; i < 9; i++) g.add(box(i % 2 ? 0.3 : 0.5, 0.07, 0.06, kit.iron, { x: -2.2, y: 1.5 + i * 0.5, z: -0.22 }));
+        const sea = new THREE.Group(); sea.position.set(0.8, 0.2, 0); sea.add(box(4.4, 1, 3, blue)); g.add(sea); return rise(sea, 1.05, 2.05);
+      });
       // the bandstand at the end
-      const band = new THREE.Group(); band.add(box(6, 0.5, 4, kit.paleWood)); for (const x of [-2.7, 2.7]) for (const z of [-1.7, 1.7]) band.add(box(0.18, 3.4, 0.18, white, { x, y: 0.5, z })); B.roof(band, 5.6, 3.8, 3.9, 1.3, red, { over: 0.4, thick: 0.16 }); for (let i = 0; i < 9; i++) band.add(box(0.16, 0.2, 0.16, bulb, { x: -2.6 + i * 0.65, y: 3.55, z: 1.95 })); place(band, 74.5 + SHIFT, -5);
-      for (const [x, coat, skin] of [[76, 'plum', 'skinDark'], [77.6, 'leaf', 'skin'], [79.2, 'coral', 'skinTan']]) { const p = cast(person({ coat, legs: 'soot', hat: null, mop: true, scarf: null, skin }), { x, z: -4.2 }); p.position.y = 0.5; }
+      const band = new THREE.Group(); band.add(box(6, 0.5, 4, kit.paleWood)); for (const x of [-2.7, 2.7]) for (const z of [-1.7, 1.7]) band.add(box(0.18, 3.4, 0.18, white, { x, y: 0.5, z })); B.roof(band, 5.6, 3.8, 3.9, 1.3, red, { over: 0.4, thick: 0.16 }); for (let i = 0; i < 9; i++) band.add(box(0.16, 0.2, 0.16, bulb, { x: -2.6 + i * 0.65, y: 3.55, z: 1.95 })); place(band, 84.5 + SHIFT, -5);
+      for (const [x, coat, skin] of [[86, 'plum', 'skinDark'], [87.6, 'leaf', 'skin'], [89.2, 'coral', 'skinTan']]) { const p = cast(person({ coat, legs: 'soot', hat: null, mop: true, scarf: null, skin }), { x, z: -4.2 }); p.position.y = 0.5; }
 
-      stall(12.2, -5.2, red); stall(32, -7.4, teal); stall(51.8, -5.2, blue); stall(71, -7.2, red);
-      bunting(11, 22.4, -2.3, 4.4); bunting(32.4, 42, -2.3, 4.4); bunting(52, 62, -2.3, 4.4); bunting(62, 72.4, -2.3, 4.4);
-      const lights = [[41, 3.6, -1], [57, 3.6, -1], [68, 3.6, -1], [77, 3.6, -1.5]].map((p) => { const l = new THREE.PointLight('#ffd9a0', 0, 13, 1.6); l.position.set(...p); scene.add(l); return l; });
+      stall(12.2, -5.2, red); stall(32, -7.4, teal); stall(51.8, -5.2, blue); stall(71, -7.2, red); stall(81.6, -5.2, teal);
+      bunting(11, 22.4, -2.3, 4.4); bunting(32.4, 42, -2.3, 4.4); bunting(52, 62, -2.3, 4.4); bunting(62, 72.4, -2.3, 4.4); bunting(72.4, 82.4, -2.3, 4.4);
+      const lights = [[41, 3.6, -1], [57, 3.6, -1], [68, 3.6, -1], [78, 3.6, -1], [87, 3.6, -1.5]].map((p) => { const l = new THREE.PointLight('#ffd9a0', 0, 13, 1.6); l.position.set(...p); scene.add(l); return l; });
 
       // the big wheel
       const wheel = new THREE.Group(); const R = 8; wheel.add(new THREE.Mesh(new THREE.TorusGeometry(R, 0.14, 6, 48), white), new THREE.Mesh(new THREE.TorusGeometry(R * 0.6, 0.08, 6, 36), white)); const cabins = [];
@@ -110,16 +115,16 @@ export function createGoodNews() {
       const mill = place(M.turbine(white), 20, -32, hillAt(AREA, 20, -32) - 0.4); mill.scale.setScalar(0.66);
 
       // visitors
-      const crowd = [[10.8, 'plum', 'skin', 1], [21, 'mint', 'skinDark', 0], [32.4, 'leaf', 'skinTan', 0], [40.6, 'amber', 'skinDark', 0], [50.2, 'sky', 'skinTan', 1], [61, 'plum', 'skinDark', 0], [70.4, 'mint', 'skin', 1]];
+      const crowd = [[10.8, 'plum', 'skin', 1], [21, 'mint', 'skinDark', 0], [32.4, 'leaf', 'skinTan', 0], [40.6, 'amber', 'skinDark', 0], [50.2, 'sky', 'skinTan', 1], [61, 'plum', 'skinDark', 0], [70.4, 'mint', 'skin', 1], [80.6, 'amber', 'skinTan', 0]];
       for (const [x, coat, skin, flip] of crowd) { cast(person({ coat, legs: 'denim', hat: null, mop: true, scarf: null, skin }), { x, z: -2 - (x % 2) * 0.3, flip: !!flip }); cast(child({ dress: ['amber', 'sky', 'coral'][Math.round(x) % 3], skin, hair: 'hair' }), { x: x + 1.1, z: -1.9, flip: !flip }, 0.8); }
       stroller({ coat: 'coral', skirt: true, short: true, apron: false, hat: null, mop: true, hair: 'blond', scarf: null, carry: 'bag' }, { from: 8, to: 24, z: -1, secs: 17, pace: 8 }); stroller({ coat: 'denim', legs: 'soot', hat: null, mop: true, scarf: null, skin: 'skinDark' }, { from: 36, to: 52, z: -1.05, secs: 17, pace: 8, offset: 0.4 });
-      for (const x of [20.6, 43, 63.4]) place(M.bench(kit), x, -2.7);
+      for (const x of [20.6, 43, 63.4, 83]) place(M.bench(kit), x, -2.7);
 
-      const trees = []; for (let i = 0; i < 16; i++) trees.push({ x: -8 + i * 6.3 + rand() * 2, z: -10.5 - rand() * 3, r: 1.8 + rand() * 0.4, t: 1.7 });
+      const trees = []; for (let i = 0; i < 18; i++) trees.push({ x: -8 + i * 6.3 + rand() * 2, z: -10.5 - rand() * 3, r: 1.8 + rand() * 0.4, t: 1.7 });
       for (let i = 0; i < 110; i++) { const z = -17 - rand() * 48; const x = 40 + (rand() - 0.5) * (100 - z * 1.7); if ((Math.abs(x - 42) < 11 && z > -30) || (Math.abs(x - 63) < 7 && z > -42) || (Math.abs(x - 20) < 4 && z > -36)) continue; trees.push({ x, z, y: hillAt(AREA, x, z) - 0.1, r: 1.5 + rand() * 1.1, t: 0.9 + rand() * 0.6, warm: rand() < 0.08 }); }
-      for (const x of [-3, 13, 30, 48, 60, 81]) trees.push({ x, z: 7.6, r: 0.8, t: 0 });
+      for (const x of [-3, 13, 30, 48, 60, 81, 95]) trees.push({ x, z: 7.6, r: 0.8, t: 0 });
       scene.add(...B.forest(kit, trees, true));
-      const spots = []; for (let i = 0; i < 1900; i++) { const back = rand() < 0.5; const x = -13 + rand() * 106; const z = back ? -2.4 - rand() * 12 : 1.9 + rand() * 6; if (back && z > -8 && stops.some((s) => Math.abs(x - s.x - SHIFT) < 3.5)) continue; spots.push({ x, z, s: 0.45 + rand() * 0.45, kind: rand() < 0.3 ? 3 + Math.floor(rand() * 3) : Math.floor(rand() * 3) }); } scene.add(...B.plants(spots, ['leaf1', 'leaf2', 'leaf3', 'leaf4']));
+      const spots = []; for (let i = 0; i < 1900; i++) { const back = rand() < 0.5; const x = -13 + rand() * 116; const z = back ? -2.4 - rand() * 12 : 1.9 + rand() * 6; if (back && z > -8 && stops.some((s) => Math.abs(x - s.x - SHIFT) < 3.5)) continue; spots.push({ x, z, s: 0.45 + rand() * 0.45, kind: rand() < 0.3 ? 3 + Math.floor(rand() * 3) : Math.floor(rand() * 3) }); } scene.add(...B.plants(spots, ['leaf1', 'leaf2', 'leaf3', 'leaf4']));
 
       let last = 0;
       onUpdate(({ time, day }) => {

@@ -44,6 +44,7 @@ export function renderFallback(root, facts, { eras = [], fair = null, made = nul
     section.append(...townText()); for (const id of town.factIds) section.append(factCard(facts.find((f) => f.id === id), 'h3'));
     page.append(section);
   }
-  const about = el('p', 'about', 'All facts, sources and code are on '); about.append(Object.assign(el('a', '', 'GitHub'), { href: 'https://github.com/Mathreyu/how-far-weve-come' }), '.'); page.append(about);
+  const checked = facts.map((f) => f.checked).sort().at(-1); const when = checked ? new Date(`${checked}T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+  const about = el('p', 'about', 'All facts, sources and code are on '); about.append(Object.assign(el('a', '', 'GitHub'), { href: 'https://github.com/Mathreyu/how-far-weve-come' }), `.${when ? ` Facts were last checked in ${when}.` : ''} Found a mistake? `, Object.assign(el('a', '', 'Tell us'), { href: 'https://github.com/Mathreyu/how-far-weve-come/issues' }), '.'); page.append(about);
   root.replaceChildren(page);
 }

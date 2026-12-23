@@ -5,8 +5,8 @@
 A pixel-art walk through energy, progress and climate. Every fact comes with its sources and a catch.
 
 - **Chapter 1, How we got here:** 1800, 1900, 1970 and today.
-- **Chapter 2, The good news:** six exhibits where you guess first, then see the data.
-- **Chapter 3, What it's made of:** take fossil fuels away from a farm, steelworks, building site, kitchen, pantry and hospital, then see how ready the replacements are.
+- **Chapter 2, The good news:** seven exhibits where you guess first, then see the data. Five show measured progress, one is an economist's projection, and the last shows a trend that is still getting worse.
+- **Chapter 3, What it's made of:** take fossil fuels away from a farm, steelworks, building site, kitchen, pantry and hospital, then see how ready the replacements are. Nobody plans to do this overnight; it is a test of what fossil fuels do today.
 
 - **Chapter 4, Your town:** start with a poor village and choose what to build every 10 years: clean water, a clinic, a school, a road, a power station. Watch it grow into a town, then see what happens if coal, oil and gas are switched off. Every rule is in [TOWN-RULES.md](TOWN-RULES.md).
 

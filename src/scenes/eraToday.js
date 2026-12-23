@@ -9,7 +9,7 @@ import { createStage } from './stage.js';
 import { addTerrain, hillAt } from './terrain.js';
 
 const bounds = { min: 1, max: 40 };
-const stops = [{ x: 5.4, factId: 'warm-homes' }, { x: 15, factId: 'life-expectancy' }, { x: 28.5, factId: 'energy-and-wealth' }];
+const stops = [{ x: 5.4, factId: 'warm-homes' }, { x: 15, factId: 'life-expectancy' }, { x: 28.5, factId: 'energy-and-wealth' }, { x: 35, factId: 'air-pollution' }];
 const AREA = { x: -14, z: -16, w: 70, h: 25 };
 // World energy in 2025: coal, oil and gas 81%, wind and solar 3%. The scenery follows that:
 // two fuel-burning power stations, petrol cars, a tanker and a petrol station; one turbine, one solar roof.

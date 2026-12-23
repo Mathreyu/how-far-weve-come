@@ -21,7 +21,7 @@ test('answers agree with the facts', () => {
   expect(fact('clean-costs').value).toContain(`-${100 - g('clean-costs').answer}%`);
   expect(fact('decoupling').value).toContain(`emissions ${g('decoupling').answer}%`); expect(g('decoupling').question).toContain(`${nums('decoupling')[0]}%`);
   expect(nums('worst-case')[0]).toBe(g('worst-case').answer);
-  expect(nums('richer-future')[0] * 100).toBeCloseTo(g('richer-future').answer);
+  expect(nums('richer-future')[0] * 100).toBeCloseTo(g('richer-future').answer); expect(nums('sea-level')[1]).toBe(g('sea-level').answer); expect(nums('sea-level')[0]).toBe(g('sea-level').start);
 });
 test('no slider gives the answer away or blocks a gloomy or a hopeful guess', () => {
   for (const q of GUESSES) { expect(verdict(q, q.start)).not.toBe('close'); expect([verdict(q, q.min), verdict(q, q.max)].sort()).toEqual(['better', 'worse']); expect(q.question).not.toContain(q.show(q.answer)); }
@@ -29,7 +29,7 @@ test('no slider gives the answer away or blocks a gloomy or a hopeful guess', ()
 test('verdicts work in both directions', () => {
   expect(verdict(g('crop-yields'), 1)).toBe('better'); expect(verdict(g('crop-yields'), 5)).toBe('worse');
   expect(verdict(g('disaster-deaths'), 60)).toBe('better'); expect(verdict(g('disaster-deaths'), 2)).toBe('worse'); expect(verdict(g('disaster-deaths'), 20)).toBe('close');
-  expect(tally(new Map([['crop-yields', 1], ['clean-costs', null]]))).toEqual({ close: 0, better: 1, worse: 0, skipped: 1, left: 4 });
+  expect(tally(new Map([['crop-yields', 1], ['clean-costs', null]]))).toEqual({ close: 0, better: 1, worse: 0, skipped: 1, left: 5 });
 });
 test('guessing hides the answer, then shows the guess, the data, the catch and the sources', () => {
   const q = g('disaster-deaths'); const done = vi.fn(); const card = questionCard(q, done); document.body.replaceChildren(card);
@@ -42,9 +42,9 @@ test('guessing hides the answer, then shows the guess, the data, the catch and t
 test('the summary reports honestly', () => {
   expect(summaryCard(new Map()).textContent).toContain('You have not guessed yet');
   expect(summaryCard(new Map(GUESSES.map((q) => [q.factId, q.better > 0 ? q.max : q.min]))).textContent).toContain('more hopeful than the data');
-  expect(summaryCard(new Map(GUESSES.map((q) => [q.factId, q.start]))).textContent).toContain('doing better than you guessed');
+  expect(summaryCard(new Map(GUESSES.map((q) => [q.factId, q.start]))).textContent).toContain('On these questions, the news is better than you guessed');
 });
-test('the warming baseline stays on screen', () => { const root = document.createElement('div'); createTally(root, fact('warming-now').claim).set(new Map([['decoupling', 0]])); expect(root.textContent).toContain('1.4°C'); expect(root.textContent).toContain('1 of 6'); });
+test('the warming baseline stays on screen', () => { const root = document.createElement('div'); createTally(root, fact('warming-now').claim).set(new Map([['decoupling', 0]])); expect(root.textContent).toContain('1.4°C'); expect(root.textContent).toContain('1 of 7'); });
 test('the fair: stops, first frame, reveals and disposal', () => {
   const v = FAIR.create(); expect(v.stops.filter((s) => s.factId).map((s) => s.factId)).toEqual(FAIR.factIds); expect([...v.exhibits.keys()].sort()).toEqual(GUESSES.map((q) => q.factId).sort());
   const view = { camX: 2, half: 10, still: false }; expect(() => v.update({ x: v.start, facing: 1 }, -8, view)).not.toThrow();

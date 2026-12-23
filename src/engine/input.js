@@ -19,9 +19,10 @@ export function createInput(element, { buttons = [], onJump = () => {} } = {}) {
   on(window, 'keyup', (e) => held.delete(KEYS[e.key]));
   on(document, 'focusin', () => held.clear());
 
-  on(element, 'pointerdown', (e) => { dragFrom = e.clientX; });
+  on(element, 'pointerdown', (e) => { if (!e.button) dragFrom = e.clientX; });
   on(window, 'pointermove', (e) => {
     if (dragFrom === null) return;
+    if (e.pointerType === 'mouse' && !e.buttons) return release(); // a right-click menu swallowed the pointerup
     const dx = e.clientX - dragFrom;
     pointerDir = Math.abs(dx) < DRAG_START ? 0 : Math.sign(dx);
   });

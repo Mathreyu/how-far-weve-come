@@ -9,7 +9,7 @@ export function key() { const list = el('dl', 'key'); for (const [id, r] of Obje
 
 /** The entrance: how much energy is fossil, and how the chapter works. */
 export function entranceCard(fact) {
-  const card = factCard(fact); const p = el('p', '', 'Each tile on the board is 1% of the world’s energy. Dark tiles are coal, oil and gas. Ahead, take them away and see what changes, then see how ready the replacements are:');
+  const card = factCard(fact); const p = el('p', '', 'Each tile on the board is 1% of the world’s energy. Dark tiles are coal, oil and gas. Ahead, take them away to see what they do today. Nobody plans to switch them off overnight: the middle button is a test, not a plan. Then see how ready the replacements are:');
   card.insertBefore(p, card.querySelector('.catch')); card.insertBefore(key(), card.querySelector('.catch')); return card;
 }
 
@@ -48,7 +48,8 @@ export function swapList(r) {
 export function swapSummary(onNext) {
   const card = el('article', 'fact summary'); card.append(el('h2', 'claim', 'Some swaps work today. Others need time.'));
   for (const id of Object.keys(READY)) { const names = REMOVALS.flatMap((r) => r.parts.filter((p) => p.ready === id).map((p) => `${p.name} (${r.name.toLowerCase()})`)); const p = el('p', 'sorted'); p.append(badge(id), ` ${names.join(', ')}`); card.append(p); }
-  card.append(el('p', '', 'Fossil fuels do useful work in all these places. Replacing them well means having the next thing ready first.'), el('p', 'catch', 'These labels are our own reading of the sources, and they will change as technology improves.'));
+  const easier = el('p', '', 'These six places were picked because they are hard. Electricity and cars are further along: about 43% of the world’s electricity is low-carbon, and one new car in four sold in 2025 was electric ('); easier.append(link({ name: 'electricity', url: 'https://ourworldindata.org/grapher/share-electricity-low-carbon' }), ', ', link({ name: 'cars', url: 'https://ourworldindata.org/grapher/electric-car-sales-share' }), ').');
+  card.append(el('p', '', 'Fossil fuels do useful work in all these places. Replacing them well means having the next thing ready first.'), easier, el('p', 'catch', 'These labels are our own reading of the sources, and they will change as technology improves.'));
   if (onNext) { const b = el('button', 'main', 'Next: your town', { type: 'button' }); b.addEventListener('click', onNext); card.append(el('p', '', 'Now try it yourself: turn a village into a town.'), b); }
   return card;
 }

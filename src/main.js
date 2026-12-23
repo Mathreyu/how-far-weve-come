@@ -45,14 +45,18 @@ const readLabel = () => { toggle.innerHTML = '<span class="long">Read as </span>
 readLabel();
 
 const canvas = $('scene');
-const renderer = new URLSearchParams(location.search).has('text') ? null : createRenderer(canvas);
+const asText = new URLSearchParams(location.search).has('text');
+const renderer = asText ? null : createRenderer(canvas);
+const known = PLACES.some((e) => e.id === location.hash.slice(1));
+let index = Math.max(0, PLACES.findIndex((e) => e.id === location.hash.slice(1)));
+let first = null;
+if (renderer) try { first = PLACES[index].create(); } catch (error) { console.error(error); }
 
-if (!renderer) {
+if (!first) {
   toggle.hidden = true; $('menu').hidden = true; $('sound').hidden = true;
-  showText('This device can’t show the animated version, so here is the same walk to read.');
+  showText(asText ? '' : 'This device can’t show the animated version, so here is the same walk to read.');
 } else {
-  let index = Math.max(0, PLACES.findIndex((e) => e.id === location.hash.slice(1)));
-  let place = PLACES[index].create(); let busy = false;
+  let place = first; let busy = false;
   const camera = createCamera();
   const overlay = createOverlay($('panel'));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -104,7 +108,7 @@ if (!renderer) {
   const timeline = createTimeline($('years'), ERAS, (i) => { if (i !== index) travel(i, 1); });
   function arrive() {
     space = goalSpace = null;
-    const era = PLACES[index]; const fair = era.chapter === 2; const made = era.chapter === 3; const inTown = !!place.overview; document.body.classList.toggle('town', inTown); $('meters').hidden = !inTown; document.body.classList.toggle('fair', fair || made || inTown); document.body.classList.toggle('made', made); $('years').hidden = fair || made || inTown; $('tally').hidden = !fair; $('seen').hidden = !made; $('era').textContent = era.title; hint.textContent = index ? era.hint : `${era.hint} Tap the arrows to walk on.`; hint.hidden = false;
+    const era = PLACES[index]; const fair = era.chapter === 2; const made = era.chapter === 3; const inTown = !!place.overview; document.body.classList.toggle('town', inTown); $('meters').hidden = !inTown; document.body.classList.toggle('fair', fair || made || inTown); document.body.classList.toggle('made', made); $('years').hidden = fair || made || inTown; $('tally').hidden = !fair; $('seen').hidden = !made; if (!document.body.classList.contains('reading')) $('era').textContent = era.title; hint.textContent = index ? era.hint : `${era.hint} Tap the arrows to walk on.`; hint.hidden = false;
     shown = undefined; overlay.hide(); if (fair) { tallyBar.set(guesses); for (const id of guesses.keys()) place.reveal(id, true); } else if (made) { seenBar.set(modes); for (const [id, m] of modes) place.setMode(id, m, true); } else if (!inTown) timeline.set(index); $('progress').textContent = '';
     camera.clearViewOffset(); camera.aspect = 0; if (inTown) { hint.hidden = true; town.refresh(); overlay.show(town.card); }
   }
@@ -121,6 +125,8 @@ if (!renderer) {
     state = way > 0 ? { x: place.start, facing: 1 } : { x: place.bounds.max - 1, facing: -1 }; camX = state.x - aside;
     history.replaceState(null, '', index ? `#${PLACES[index].id}` : location.pathname + location.search);
     arrive(); draw(0); await wait(FADE); veil.classList.remove('on'); busy = false;
+    // the card that held the focus is gone: put it on the title, not nowhere
+    if (!document.activeElement || document.activeElement === document.body) $('era').focus({ preventScroll: true });
   }
   function showStop(key) {
     if (key === 'summary') return overlay.show(summaryCard(guesses, () => travel(index + 1, 1)));
@@ -160,15 +166,17 @@ if (!renderer) {
     if (key === shown) return;
     shown = key; swap = null; place.point?.();
     if (near) { showStop(key); hint.hidden = true; } else overlay.hide();
-    $('progress').textContent = near ? (place.stops.length > 1 ? `Stop ${place.stops.indexOf(near) + 1} of ${place.stops.length}` : 'Stop') : '';
+    const where = near ? (place.stops.length > 1 ? `Stop ${place.stops.indexOf(near) + 1} of ${place.stops.length}` : 'Stop') : '';
+    // screen readers hear where they are and the headline; the card itself is there to read
+    const said = Object.assign(document.createElement('span'), { className: 'sr', textContent: near ? `: ${$('panel').querySelector('h2')?.textContent ?? ''}` : '' }); $('progress').replaceChildren(where, said);
   }
 
   // The fact panel stops where the timeline begins, whatever their sizes.
   new ResizeObserver(([entry]) => document.documentElement.style.setProperty('--timeline', `${Math.round(entry.borderBoxSize[0].blockSize)}px`)).observe($('timeline'));
   const intro = $('intro');
-  if (!location.hash) intro.showModal();
+  if (!known) intro.showModal?.();
   $('start').addEventListener('click', () => intro.close());
-  $('start-text').addEventListener('click', () => { intro.close(); toggle.click(); });
+  $('start-text').addEventListener('click', () => { intro.close(); if (!document.body.classList.contains('reading')) toggle.click(); });
 
   const sound = createSound({ button: $('sound'), listen() {
     if (lost || intro.open || document.body.classList.contains('reading')) return null;
@@ -191,7 +199,7 @@ if (!renderer) {
     if (place.overview) place.aim(camera, innerWidth, innerHeight, free(dt)); else aimCamera(camera, camX, renderer.aspect, study);
     renderer.render(place.scene, camera, place.look);
   }
-  const perf = (window.__perf = { frames: 0, since: performance.now() });
+  const perf = { frames: 0, since: performance.now() }; if (import.meta.env.DEV) window.__perf = perf;
   let last = performance.now();
   function frame(now) {
     if (lost) return;

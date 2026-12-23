@@ -6,7 +6,7 @@ import { createEraToday } from './eraToday.js';
 /**
  * figures: world averages from the same Our World in Data series as the facts.
  * energy = total use compared with 1800, traditional fuels included. life = years. poverty = % of people.
- * mix = share of world energy by source, in %, from OWID global-energy-substitution (energy as delivered; last row 2025).
+ * mix = share of world energy by source, in %, from OWID global-energy-substitution (primary energy, before conversion losses; last row 2025).
  * `at` gives the year of a figure when it is not the era's own.
  */
 export const ERAS = [
@@ -22,8 +22,8 @@ export const ERAS = [
     hint: 'Light comes at the flick of a switch, and machines do the heavy work.',
     alt: 'Pixel art of 1970: a painted house beside a road with cars, a wheat field with a red tractor, and cooling towers on the horizon.',
     figures: { energy: { value: 11.4 }, life: { value: 56.3 }, poverty: { value: 45 } }, mix: { fossil: 82.9, wood: 14.7, steady: 2.2, other: 0.2 } },
-  { id: 'today', title: 'Today', create: createEraToday, factIds: ['warm-homes', 'life-expectancy', 'energy-and-wealth'],
+  { id: 'today', title: 'Today', create: createEraToday, factIds: ['warm-homes', 'life-expectancy', 'energy-and-wealth', 'air-pollution'],
     hint: 'Plentiful energy lights, warms and feeds this town, and about four-fifths of the world’s supply is coal, oil and gas. Worldwide, one person in ten still lives in extreme poverty.',
     alt: 'Pixel art of a town today: a modern hospital, three generations of a family, cars, and the smoking chimneys of a power station behind. One wind turbine stands on a hill.',
-    figures: { energy: { value: 31, at: 2025 }, life: { value: 73.2, at: 2023 }, poverty: { value: 10, at: 2018 } }, mix: { fossil: 80.9, wood: 6.2, steady: 7.3, windsun: 3.1, other: 2.4 }, mixAt: 2025 },
+    figures: { energy: { value: 31, at: 2025 }, life: { value: 73.2, at: 2023 }, poverty: { value: 10, at: 2018 } }, mix: { fossil: 80.9, wood: 6.2, steady: 7.4, windsun: 3.1, other: 2.4 }, mixAt: 2025 },
 ];

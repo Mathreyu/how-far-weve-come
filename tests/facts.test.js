@@ -8,8 +8,18 @@ test('no sources', () => expect(validateFacts([{ ...ok, sources: [] }])).toEqual
 test('http source', () => expect(validateFacts([{ ...ok, sources: [{ name: 's', url: 'http://x.org' }] }])).toEqual(['a: source must be https']));
 test('duplicate id', () => expect(validateFacts([ok, ok])).toEqual(['a: duplicate id']));
 test('real facts are valid', () => expect(validateFacts(JSON.parse(readFileSync('src/data/facts.json', 'utf8')))).toEqual([]));
-test('chapter 2 has 4 to 6 exhibits', () => {
+test('chapter 2 has 4 to 7 exhibits', () => {
   const n = JSON.parse(readFileSync('src/data/facts.json', 'utf8')).filter((f) => f.chapter === 2 && f.role === 'exhibit').length;
   expect(n).toBeGreaterThanOrEqual(4);
-  expect(n).toBeLessThanOrEqual(6);
+  expect(n).toBeLessThanOrEqual(7);
+});
+test('every still picture in the text version is a different picture', async () => {
+  const { readdirSync } = await import('node:fs'); const { createHash } = await import('node:crypto');
+  const hashes = readdirSync('src/art').filter((f) => f.endsWith('.webp')).map((f) => createHash('md5').update(readFileSync(`src/art/${f}`)).digest('hex'));
+  expect(new Set(hashes).size).toBe(hashes.length);
+});
+test('the quiz is not only good news, and estimates are labelled', async () => {
+  const { GUESSES, verdict } = await import('../src/data/guesses.js');
+  expect(GUESSES.some((q) => verdict(q, q.start) === 'worse')).toBe(true); // at least one trend runs the wrong way
+  expect(GUESSES.find((q) => q.factId === 'richer-future').source).toBe('Estimate');
 });

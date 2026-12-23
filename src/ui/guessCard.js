@@ -1,5 +1,5 @@
 import { factCard } from './factCard.js';
-import { GUESSES, tally, verdict, VERDICTS } from '../data/guesses.js';
+import { ESTIMATE_VERDICTS, GUESSES, tally, verdict, VERDICTS } from '../data/guesses.js';
 
 const el = (tag, className = '', text = '', props = {}) => Object.assign(document.createElement(tag), { className, textContent: text, ...props });
 
@@ -29,7 +29,7 @@ export function answerCard(g, guess, fact) {
       const track = el('i', `track ${kind}`); track.setAttribute('aria-hidden', 'true'); track.style.setProperty('--at', at(v));
       const value = el('dd', '', g.show(v)); bars.append(el('dt', '', name), track, value);
     }
-    box.append(el('h2', 'verdict', VERDICTS[verdict(g, guess)], { tabIndex: -1 }), bars); wrap.append(box);
+    box.append(el('h2', 'verdict', (g.source ? ESTIMATE_VERDICTS : VERDICTS)[verdict(g, guess)], { tabIndex: -1 }), bars); wrap.append(box);
   }
   const card = factCard(fact, guess === null ? 'h2' : 'h3'); if (guess === null) card.querySelector('.claim').tabIndex = -1;
   wrap.append(card); return wrap;
@@ -38,7 +38,7 @@ export function answerCard(g, guess, fact) {
 /** The end of the chapter: how the guesses compared. */
 export function summaryCard(guesses, onNext) {
   const n = tally(guesses); const card = el('article', 'fact summary'); const played = n.close + n.better + n.worse;
-  const lead = !played ? 'You have not guessed yet.' : n.better > played / 2 ? 'The world is doing better than you guessed.' : n.worse > played / 2 ? 'You are more hopeful than the data.' : 'You see the world quite clearly.';
+  const lead = !played ? 'You have not guessed yet.' : n.better > played / 2 ? 'On these questions, the news is better than you guessed.' : n.worse > played / 2 ? 'On these questions, you are more hopeful than the data.' : 'On these questions, you see the world quite clearly.';
   const list = el('ul', 'recap');
   for (const g of GUESSES) {
     const v = guesses.get(g.factId); const li = el('li'); li.append(el('b', '', g.name));

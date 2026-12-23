@@ -8,7 +8,8 @@ import { renderFallback } from '../src/ui/fallback.js';
 
 const b = { min: 1, max: 30 };
 test('every chapter 1 fact appears in exactly one era', () => {
-  expect(ERAS.flatMap((e) => e.factIds).sort()).toEqual(facts.filter((f) => f.chapter === 1).map((f) => f.id).sort());
+  const SHARED = ['air-pollution']; // also shown in chapter 4, where the town model uses it
+  expect(ERAS.flatMap((e) => e.factIds).filter((id) => !SHARED.includes(id)).sort()).toEqual(facts.filter((f) => f.chapter === 1).map((f) => f.id).sort());
 });
 for (const era of ERAS) test(`${era.title}: stops match the era, and an early first frame is safe`, () => {
   const v = era.create();

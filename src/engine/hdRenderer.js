@@ -59,6 +59,8 @@ export function createRenderer(canvas) {
   try {
     const context = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
     if (!context) return null;
+    // the picture is drawn into half-float buffers; without them the screen would stay black
+    if (!context.getExtension('EXT_color_buffer_float') && !context.getExtension('EXT_color_buffer_half_float')) return null;
     gl = new THREE.WebGLRenderer({ canvas, context });
   } catch {
     return null;

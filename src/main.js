@@ -234,12 +234,14 @@ if (!first) {
       travel, get state() { return { ...state, era: PLACES[index].id, busy, camX, quality: renderer.quality, calls: renderer.info.render.calls }; },
       town, go(x) { state = { x, facing: 1 }; camX = x - aside + 0.5; },
       /** Average milliseconds to draw one frame, waiting for the graphics chip to finish. */
-      cost(n = 40) {
+      cost(n = 40, wait = true) {
         const g = canvas.getContext('webgl2'); const px = new Uint8Array(4); const t = performance.now();
-        for (let i = 0; i < n; i++) { draw(16); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); }
+        for (let i = 0; i < n; i++) { draw(16); if (wait) g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); }
         return (performance.now() - t) / n;
       },
       picture() { draw(16); return canvas.toDataURL('image/webp', 0.9); },
+      /** What one frame draws: calls and triangles over all passes, and what the graphics chip holds. */
+      count() { const i = renderer.info; i.autoReset = false; i.reset(); draw(16); const r = { calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, programs: i.programs.length, w: canvas.width, h: canvas.height }; i.autoReset = true; return r; },
     };
   }
 }

@@ -21,7 +21,8 @@ export class Px {
   set(x, y, c, a = 255) {
     x = Math.round(x); y = Math.round(y);
     if (!this.inside(x, y)) return this;
-    this.data.set([...(typeof c === 'string' ? RGB[c] : c), a], (y * this.w + x) * 4);
+    const q = typeof c === 'string' ? RGB[c] : c; const d = this.data; const i = (y * this.w + x) * 4;
+    if (q.length === 3) { d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; d[i + 3] = a; } else d.set([...q, a], i);
     return this;
   }
   rect(x, y, w, h, c, a) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.set(x + i, y + j, c, a); return this; }

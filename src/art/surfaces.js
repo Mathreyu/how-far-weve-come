@@ -3,7 +3,7 @@ import { PALETTE, rgb } from './palette.js';
 
 export const DENSITY = 24; // texture pixels per world unit
 const RGB = Object.fromEntries(Object.entries(PALETTE).map(([k, v]) => [k, rgb(v)]));
-const mix = (a, b, t) => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t);
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; // written out: this runs for every pixel of every ground
 
 const hash = (x, y) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 export function noise(x, y) {
@@ -25,9 +25,10 @@ export function paint(w, h, fn) {
 const GRASS = [mix(RGB.leaf0, RGB.earth0, 0.35), mix(RGB.leaf1, RGB.earth1, 0.35), mix(RGB.leaf2, RGB.thatch0, 0.55), mix(RGB.thatch1, RGB.stone2, 0.2)];
 /** Healthy grass, for the later eras. */
 export const LUSH = [mix(RGB.leaf1, RGB.leaf2, 0.2), RGB.leaf2, mix(RGB.leaf2, RGB.leaf3, 0.8), RGB.leaf4];
+const MIDS = new Map(); // the middle green of each ramp, worked out once
 /** Grass colour at a pixel: soft patches, broken by short upright blades. */
 function grass(x, y, ramp = GRASS) {
-  const GRASS = ramp; const grassMid = mix(GRASS[1], GRASS[2], 0.45);
+  const GRASS = ramp; let grassMid = MIDS.get(ramp); if (!grassMid) MIDS.set(ramp, grassMid = mix(GRASS[1], GRASS[2], 0.45));
   const patch = noise(x / 74, y / 50) * 0.65 + noise(x / 21, y / 17) * 0.35;
   const base = patch < 0.4 ? mix(GRASS[1], grassMid, patch / 0.4) : mix(grassMid, GRASS[2], (patch - 0.4) / 0.6);
   const blade = hash(x, y >> 2); const tip = (y & 3) === 0;

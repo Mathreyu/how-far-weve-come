@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { test, expect, vi } from 'vitest';
-import { step } from '../src/engine/walk.js';
+import { skipFrame, step } from '../src/engine/walk.js';
 import { createInput } from '../src/engine/input.js';
 import { createRenderer, halfWidth } from '../src/engine/hdRenderer.js';
 
@@ -49,4 +49,12 @@ test('a quick tap on an arrow goes to the next stop; holding it walks', () => {
   fire('pointerdown', 1000); expect(input.direction()).toBe(1); fire('click', 1100); expect(jumps).toEqual([1]);
   fire('pointerdown', 2000); fire('click', 3500); expect(jumps).toEqual([1]);
   fire('click', 9000, 0); expect(jumps).toEqual([1, 1]); input.dispose();
+});
+
+test('fast screens draw about 60 times a second, and never fewer than 60', () => {
+  /** Frames drawn in one second on a screen with this refresh rate. */
+  const drawn = (hz) => { const tick = 1000 / hz; let since = 0; let n = 0; for (let i = 0; i < hz; i++) { since += tick; if (!skipFrame(since, tick)) { n++; since = 0; } } return n; };
+  expect(drawn(60)).toBe(60); expect(drawn(120)).toBe(60); expect(drawn(240)).toBe(60);
+  expect(drawn(144)).toBe(72); expect(drawn(90)).toBe(90); expect(drawn(75)).toBe(75);
+  expect(skipFrame(8.2, 8.5)).toBe(true); expect(skipFrame(16.5, 8.2)).toBe(false); // uneven frame times on a 120 Hz screen
 });

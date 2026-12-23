@@ -3,7 +3,7 @@ import '@fontsource/atkinson-hyperlegible/400.css';
 import '@fontsource/atkinson-hyperlegible/700.css';
 import './style.css';
 import facts from './data/facts.json';
-import { safeDt, step } from './engine/walk.js';
+import { safeDt, skipFrame, step } from './engine/walk.js';
 import { createInput } from './engine/input.js';
 import { aimCamera, createCamera, createRenderer, halfWidth } from './engine/hdRenderer.js';
 import { crossing, nextTarget } from './engine/journey.js';
@@ -200,9 +200,10 @@ if (!first) {
     renderer.render(place.scene, camera, place.look);
   }
   const perf = { frames: 0, since: performance.now() }; if (import.meta.env.DEV) window.__perf = perf;
-  let last = performance.now();
+  let last = performance.now(); let ticked = last; let pace = 1000 / 60; // pace: the screen's own frame time, smoothed
   function frame(now) {
     if (lost) return;
+    pace += (Math.min(50, now - ticked) - pace) * 0.1; ticked = now; if (skipFrame(now - last, pace)) { requestAnimationFrame(frame); return; }
     const raw = now - last; const dt = safeDt(raw); last = now; sound.tick(raw);
     if (!document.body.classList.contains('reading') && !busy) {
       let dir = place.overview ? 0 : input.direction(); if (place.overview) { target = null; town.tick(raw < 1000 ? raw : 0); }

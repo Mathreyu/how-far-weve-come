@@ -44,7 +44,7 @@ export function summaryCard(guesses, onNext) {
     const v = guesses.get(g.factId); const li = el('li'); li.append(el('b', '', g.name));
     li.append(el('span', '', v === undefined ? 'Not visited yet' : v === null ? `${g.source ?? 'Data'} ${g.show(g.answer)}` : `You ${g.show(v)}, ${(g.source ?? 'Data').toLowerCase()} ${g.show(g.answer)}`)); list.append(li);
   }
-  card.append(el('h2', 'claim', lead), list, el('p', 'catch', 'There is still work to do: the world is still warming, and most of its energy comes from coal, oil and gas.'));
+  card.append(el('h2', 'claim', lead), list, el('p', 'catch', 'The world has warmed by about 1.4°C, and coal, oil and gas supply more than four-fifths of its energy.'));
   if (onNext) {
     const next = el('button', 'main', 'Next: what it’s made of', { type: 'button' }); next.addEventListener('click', onNext); card.append(next);
   }

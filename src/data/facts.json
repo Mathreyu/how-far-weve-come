@@ -7,7 +7,7 @@
     "value": "42.8% to 3.7%",
     "year": "1800 to 2024",
     "region": "World",
-    "catch": "Vaccines, clean water, sanitation and better food did much of the work. Early figures are estimates. About 4.9 million children still die each year, most of them in sub-Saharan Africa and South Asia.",
+    "catch": "Figures for the 1800s are estimates. An estimated 4.9 million children under five died in 2024, 58% of them in sub-Saharan Africa and 25% in southern Asia. A study for the WHO credits vaccines with 40% of the fall in infant deaths since 1974.",
     "checkedBy": "data",
     "sources": [
       {
@@ -15,8 +15,12 @@
         "url": "https://ourworldindata.org/grapher/global-child-mortality-timeseries"
       },
       {
-        "name": "UN IGME: Levels and Trends in Child Mortality",
-        "url": "https://data.unicef.org/resources/levels-and-trends-in-child-mortality-2025/"
+        "name": "WHO: UN child mortality estimates for 2024",
+        "url": "https://www.who.int/news/item/18-03-2026-progress-in-reducing-child-deaths-slows-as-4.9-million-children-die-before-age-five"
+      },
+      {
+        "name": "WHO: 50 years of vaccination (Lancet study)",
+        "url": "https://www.who.int/news/item/24-04-2024-global-immunization-efforts-have-saved-at-least-154-million-lives-over-the-past-50-years"
       }
     ],
     "checked": "2026-12-22"
@@ -29,7 +33,7 @@
     "value": "28.5 to 73.2 years",
     "year": "1800 to 2023",
     "region": "World",
-    "catch": "Energy helped, but so did vaccines, clean water, sanitation, better food and public institutions. Early figures are estimates.",
+    "catch": "Figures for the 1800s are estimates. The data do not show how much of the gain came from energy and how much from medicine, clean water, sanitation or food.",
     "checkedBy": "data",
     "sources": [
       {
@@ -37,7 +41,7 @@
         "url": "https://ourworldindata.org/grapher/life-expectancy"
       }
     ],
-    "checked": "2026-12-21"
+    "checked": "2026-12-22"
   },
   {
     "id": "extreme-poverty",
@@ -47,7 +51,7 @@
     "value": "76% to 10%",
     "year": "1820 to 2018",
     "region": "World",
-    "catch": "Affordable energy was one cause among several, including trade, technology and policy. Historical estimates are uncertain. The share fell, but the number did not: about 780 million people were extremely poor in 2018, about as many as in 1820.",
+    "catch": "Extreme poverty here means being unable to afford basic needs, such as enough food and a heated shelter, at local prices. Early figures are uncertain. The number of people in extreme poverty was about 757 million in 1820 and 784 million in 2018.",
     "checkedBy": "data",
     "sources": [
       {
@@ -65,7 +69,7 @@
     "value": "3.8 times per person, about 31 times in total",
     "year": "1800 to 2025",
     "region": "World",
-    "catch": "The total grew faster because there are also about eight times as many people. Figures for 1800 are rough estimates. Burning those fuels is the main cause of today's warming.",
+    "catch": "The total grew faster because there are about eight times as many people. Figures for 1800 are rough estimates and include wood and other traditional fuels. Burning coal, oil and gas is the main cause of current warming.",
     "checkedBy": "data",
     "sources": [
       {
@@ -83,11 +87,11 @@
     "id": "coal-1900",
     "chapter": 1,
     "role": "exhibit",
-    "claim": "By 1900, coal supplied nearly half of the world's energy and helped Europe's cities boom.",
+    "claim": "By 1900, coal supplied nearly half of the world's energy, and one study links it to the growth of Europe's cities.",
     "value": "1.7% to 47%",
     "year": "1800 to 1900",
     "region": "World",
-    "catch": "Wood and other traditional fuels still supplied about half. Coal smoke had a cost: in a study of the 1850s, infant death rates were higher in the British towns that burned the most.",
+    "catch": "Wood and other traditional fuels supplied about half. A study of Britain in the 1850s found higher infant death rates in places that burned more coal.",
     "checkedBy": "page",
     "sources": [
       {
@@ -113,7 +117,7 @@
     "value": "3,000 times cheaper",
     "year": "1800 to 2000",
     "region": "United Kingdom",
-    "catch": "Better lamps did much of this, along with cheaper fuel and electricity. This is the UK; hundreds of millions of people elsewhere still have no electric light.",
+    "catch": "Better lamps did much of this, along with cheaper fuel and electricity. The figure is for the United Kingdom. About 655 million people worldwide had no electricity in 2024.",
     "checkedBy": "page",
     "sources": [
       {
@@ -121,8 +125,8 @@
         "url": "https://ideas.repec.org/a/sae/enejou/v27y2006i1p139-178.html"
       },
       {
-        "name": "IEA and partners: Tracking SDG7",
-        "url": "https://trackingsdg7.esmap.org/"
+        "name": "IEA and partners: Tracking SDG7 2026",
+        "url": "https://www.iea.org/reports/tracking-sdg7-the-energy-progress-report-2026"
       }
     ],
     "checked": "2026-12-22"
@@ -131,11 +135,11 @@
     "id": "famine-forecast",
     "chapter": 1,
     "role": "exhibit",
-    "claim": "A 1968 bestseller said the world could not be fed. Farmers now feed more than twice as many people, and better.",
+    "claim": "A 1968 bestseller forecast mass famine in the 1970s. Since then the world's population has more than doubled, and the food supply per person has grown by 30%.",
     "value": "30% more food for each person",
     "year": "1968 to 2023",
     "region": "World",
-    "catch": "The Population Bomb forecast hundreds of millions of starvation deaths in the 1970s. Large famines killed about 3.8 million, over 90% due mainly to government policies or war. Hunger outside famines is not counted here, and about 8% of people are still undernourished. A wrong food forecast says nothing about climate science.",
+    "catch": "The Population Bomb forecast that hundreds of millions of people would starve in the 1970s. Recorded famines in that decade killed about 3.8 million, over 90% of them in famines caused mainly by government policy or war. Hunger outside famines is not counted; 7.8% of people were undernourished in 2025.",
     "checkedBy": "data",
     "sources": [
       {
@@ -155,8 +159,8 @@
         "url": "https://mahb.stanford.edu/library-item/the-population-bomb-revisited"
       },
       {
-        "name": "FAO: The State of Food Security and Nutrition in the World",
-        "url": "https://www.fao.org/publications/sofi"
+        "name": "FAO: The State of Food Security and Nutrition in the World 2026",
+        "url": "https://www.fao.org/newsroom/detail/un-report--global-hunger-levels-ease-for-third-consecutive-year-as-regional-disparities-persist/en"
       }
     ],
     "checked": "2026-12-22"
@@ -169,7 +173,7 @@
     "value": "About 48%, or 3.9 billion people",
     "year": "2008 estimate, carried forward to 2023",
     "region": "World",
-    "catch": "Other estimates range from 40% to 50%. Fertilizer can be made without fossil fuels, but at a higher cost today. Overuse pollutes water and air.",
+    "catch": "Other estimates range from 40% for the year 2000 to about half for 2019. Ammonia made without fossil fuels cost 10% to 100% more per tonne, the IEA said in 2021.",
     "checkedBy": "page",
     "sources": [
       {
@@ -191,7 +195,7 @@
     "value": "About 12,500 deaths avoided each year",
     "year": "Late 2000s",
     "region": "United States",
-    "catch": "This is one study's estimate, from comparing gas-heated and electric-heated areas. It shows that affordable heat saves lives, whatever supplies it. Burning gas still adds to warming.",
+    "catch": "This is one study's estimate. It compares areas heated mainly by gas with areas heated mainly by electricity, during a 42% fall in gas prices.",
     "checkedBy": "page",
     "sources": [
       {
@@ -205,11 +209,11 @@
     "id": "energy-and-wealth",
     "chapter": 1,
     "role": "exhibit",
-    "claim": "No rich country gets by on little energy.",
+    "claim": "Every rich country uses far more energy per person than the typical poor country.",
     "value": "At least 16,900 kWh a person, about 14 times a typical poor country's 1,200",
     "year": "2024",
-    "region": "190 countries and territories",
-    "catch": "Rich means over $40,000 of output per person a year; poor means under $5,000. Wood and dung are not counted, and poor countries rely on them. The lowest rich country, Romania, uses less than the world average. Energy helps people get richer, and richer people use more energy, so this alone does not prove cause. Some rich countries now grow while using less.",
+    "region": "189 countries and territories",
+    "catch": "Rich means output above $40,000 a person a year and poor means below $5,000. The poor-country figure is the middle value of 38 countries. Wood and other traditional fuels are not counted. The lowest rich country, Romania, uses less than the world average of about 20,200 kWh. This is a correlation and does not show which causes which.",
     "checkedBy": "data",
     "sources": [
       {
@@ -227,7 +231,7 @@
     "value": "1.43°C (±0.13)",
     "year": "2025 alone, compared with 1850-1900",
     "region": "World",
-    "catch": "This is the starting point for every fact here. The four years from 2023 to 2026 are the four warmest measured. Good trends do not mean the work is finished.",
+    "catch": "This figure is for one year, and single years vary. The warmest year measured is 2024, at about 1.55°C. The WMO reports that 2023 to 2026 are the four warmest years on record, with 2026 based on January to September.",
     "checkedBy": "page",
     "sources": [
       {
@@ -249,11 +253,11 @@
     "id": "disaster-deaths",
     "chapter": 2,
     "role": "exhibit",
-    "claim": "In a typical storm, flood or other climate hazard, far fewer of the people in its path now die than in the 1980s.",
+    "claim": "In storms, floods and other weather hazards, a much smaller share of the people in their path died in 2007-2016 than in the 1980s.",
     "value": "About 6.5 times lower death rate",
     "year": "1980s to 2007-2016",
     "region": "World",
-    "catch": "Better protection did this, not safer weather, and most of the gain came early on. Death rates are still over four times higher in poorer countries. The study has no drought deaths and stops in 2016. In disaster records since then the death rate has not fallen further, and recorded heat deaths have risen.",
+    "catch": "The study ends in 2016 and leaves out drought deaths. Its death rate is 4.4 times higher in poorer countries than in richer ones, and most of the fall came early. In a separate disaster database, the recorded death rate from extreme temperatures in the 2020s so far is more than three times that of the 2010s.",
     "checkedBy": "page",
     "sources": [
       {
@@ -275,11 +279,11 @@
     "id": "worst-case",
     "chapter": 2,
     "role": "exhibit",
-    "claim": "Scientists have lowered their highest warming scenario, because the emissions in the old one are no longer plausible.",
+    "claim": "The highest warming scenario that climate modellers now use is lower than the one it replaces.",
     "value": "New highest scenario: 3.3°C by 2100. Old highest one: 4.7°C in the same climate model",
     "year": "2026",
     "region": "World",
-    "catch": "It is a scenario, not a forecast: today's policies point to about 2.8°C, far above the Paris goals. 3.3°C would still have serious effects, and the range reaches 4.4°C. Experts disagree on why it changed: the scenario authors credit cheap renewables and climate policy, while Roger Pielke Jr. argues it was never plausible.",
+    "catch": "Both are scenarios, not forecasts, and 3.3°C is a middle estimate with a range of 2.6 to 4.4°C. A UN report estimates that current policies lead to about 2.8°C. The scenario authors say cheaper renewables, climate policy and recent emissions made the old scenario implausible; Roger Pielke Jr. argues it never was plausible.",
     "checkedBy": "page",
     "sources": [
       {
@@ -309,7 +313,7 @@
     "value": "Batteries -93%, solar electricity -90%",
     "year": "2010 to 2024",
     "region": "World",
-    "catch": "These are costs per project. Running a whole grid on them also needs power lines, storage and backup. Solar power grew elevenfold in ten years, yet it still makes under a tenth of the world's electricity. Solar costs rose slightly in 2024.",
+    "catch": "These are world averages for large new projects: the installed cost of grid batteries and the lifetime cost of solar electricity. They leave out grid costs such as power lines and backup. Solar made 8.8% of the world's electricity in 2025, and its cost rose by 0.6% in 2024.",
     "checkedBy": "page",
     "sources": [
       {
@@ -327,11 +331,11 @@
     "id": "decoupling",
     "chapter": 2,
     "role": "exhibit",
-    "claim": "The UK economy nearly doubled while its emissions fell, even counting imported goods, and it is not alone.",
+    "claim": "The UK economy nearly doubled while its CO2 emissions fell, including the emissions from imported goods.",
     "value": "Economy +93%, emissions -26% (or -47% without imports)",
     "year": "1990 to 2024",
     "region": "United Kingdom",
-    "catch": "By our count, about 30 of 120 countries did this between 2005 and 2024, or about 20 if small cuts are left out. Most have not, and global emissions are still near record levels. The figures cover CO2 from fuel and cement only.",
+    "catch": "By our count from the same data, 31 of 118 countries cut both kinds of emissions while their economies grew from 2005 to 2024, 23 of them by more than 10%. World emissions rose by about 30% over those years. The figures cover CO2 from burning fuel and making cement.",
     "checkedBy": "data",
     "sources": [
       {
@@ -353,7 +357,7 @@
     "value": "1.35 to 4.21 tonnes per hectare, on 15% more land",
     "year": "1961 to 2024",
     "region": "World",
-    "catch": "Much of this relies on fertilizer. One study estimates farm productivity would be higher still without climate change, which has cut it by about 21% since 1961.",
+    "catch": "The figures are for cereals. One study estimates that farm productivity is about 21% lower than it would have been without climate change since 1961, and 26% to 34% lower in Africa and Latin America.",
     "checkedBy": "data",
     "sources": [
       {
@@ -369,7 +373,7 @@
         "url": "https://www.nature.com/articles/s41558-021-01000-1"
       }
     ],
-    "checked": "2026-12-21"
+    "checked": "2026-12-22"
   },
   {
     "id": "sea-level",
@@ -379,7 +383,7 @@
     "value": "2.1 to 4.1 mm a year",
     "year": "1993-2002 to 2016-2025",
     "region": "World",
-    "catch": "This trend is going the wrong way. Warmer water expands, and glaciers and ice sheets are melting. The sea will keep rising for centuries, and how far depends on future emissions. Coasts can adapt with defences and warnings, at a cost that poorer places struggle to pay.",
+    "catch": "Satellites have measured this since 1993. Warming seawater expands, and glaciers and ice sheets are melting. The IPCC projects a further 0.28 to 1.01 m by 2100 compared with 1995-2014, depending on emissions, and a continued rise for centuries after that.",
     "checkedBy": "page",
     "sources": [
       {
@@ -401,9 +405,13 @@
     "value": "25-50% greener, less than 4% browner",
     "year": "1982 to 2009, published 2016",
     "region": "World",
-    "catch": "Models credit extra CO2 for about 70% of it. A later NASA study found a third of the greening since 2000 is in China and India, mostly from farming and tree planting. Greener does not mean healthier nature. The effect may fade as plants adjust, and the same CO2 is the main cause of warming.",
+    "catch": "Computer models attribute about 70% of it to extra CO2 in the air. A later NASA study found that a third of the greening from 2000 to 2017 was in China and India, mostly from farming and tree planting, and that it does not offset the loss of natural plant cover in the tropics. NASA says the CO2 effect weakens as plants adjust.",
     "checkedBy": "page",
     "sources": [
+      {
+        "name": "Zhu et al. 2016, Nature Climate Change",
+        "url": "https://www.nature.com/articles/nclimate3004"
+      },
       {
         "name": "NASA: carbon dioxide fertilization greening Earth",
         "url": "https://www.nasa.gov/centers-and-facilities/goddard/carbon-dioxide-fertilization-greening-earth-study-finds/"
@@ -419,11 +427,11 @@
     "id": "disaster-losses",
     "chapter": 2,
     "role": "reserve",
-    "claim": "Climate hazards now damage a much smaller share of the wealth in their path than in the 1980s.",
+    "claim": "Weather hazards damaged a much smaller share of the wealth in their path in 2007-2016 than in the 1980s.",
     "value": "Nearly 5 times lower loss rate",
     "year": "1980s to 2007-2016",
     "region": "World",
-    "catch": "Total costs in dollars have still grown, and the loss rate is almost four times higher in poorer countries. One study found rising insured losses, adjusted for wealth, in the US and Germany. The study stops in 2016.",
+    "catch": "The loss rate was almost four times higher in poorer countries than in richer ones, and the study ends in 2016. Total weather losses in dollars, adjusted for inflation, rose 74% from 1990 to 2017. A study of insured losses, adjusted for wealth, found no clear trend worldwide from 1990 to 2008 and rising trends in the United States and Germany.",
     "checkedBy": "page",
     "sources": [
       {
@@ -433,6 +441,10 @@
       {
         "name": "Barthel and Neumayer 2012, Climatic Change",
         "url": "https://doi.org/10.1007/s10584-011-0331-2"
+      },
+      {
+        "name": "Barthel and Neumayer 2012 (open copy at LSE)",
+        "url": "https://researchonline.lse.ac.uk/id/eprint/37600/"
       },
       {
         "name": "Pielke 2019, Environmental Hazards",
@@ -449,11 +461,11 @@
     "id": "projected-warming",
     "chapter": 2,
     "role": "reserve",
-    "claim": "Expected warming this century has dropped since the Paris Agreement.",
+    "claim": "Projected warming for this century is lower than when the Paris Agreement was adopted.",
     "value": "Policies in place: just below 4°C to 2.8°C. Pledges: 3-3.5°C to 2.6°C",
     "year": "2015 to 2026",
     "region": "World",
-    "catch": "2.8°C is above the 1.5°C goal, and it assumes today's policies stay in place. The 2026 report says the outlook worsened compared with the year before.",
+    "catch": "UNEP says changes in its methods over ten years make the comparison inexact. The pledges figure was 2.3 to 2.5°C in the 2025 report and rose to 2.6°C in 2026, which the report links to the United States leaving the agreement and to revised emissions data. The agreement's goals are 1.5°C and well below 2°C.",
     "checkedBy": "page",
     "sources": [
       {
@@ -463,6 +475,10 @@
       {
         "name": "UNEP: Emissions Gap Report 2025",
         "url": "https://www.unep.org/en/publications/report/emissions-gap-report-2025"
+      },
+      {
+        "name": "IISD: summary of the Emissions Gap Report 2025",
+        "url": "https://sdg.iisd.org/news/new-ndcs-narrow-emissions-gap-but-gap-remains-large-unep-report/"
       }
     ],
     "checked": "2026-12-22"
@@ -497,7 +513,7 @@
     "value": "42.6%, up from 33.5% in 2015",
     "year": "2025",
     "region": "World",
-    "catch": "Electricity is only part of all energy use. Transport, heating and industry still run mostly on fossil fuels.",
+    "catch": "Low-carbon here means nuclear, hydro, wind, solar and other renewables. The figure is for electricity. Across all energy, fossil fuels supplied 81% to 86% in 2025.",
     "checkedBy": "data",
     "sources": [
       {
@@ -515,11 +531,11 @@
     "id": "fossil-share",
     "chapter": 3,
     "role": "entrance",
-    "claim": "Fossil fuels still supply more than four-fifths of the world's energy.",
+    "claim": "Fossil fuels supply more than four-fifths of the world's energy.",
     "value": "81-86%, depending on how it is counted",
     "year": "2025",
     "region": "World",
-    "catch": "The lower figure also counts wood and other traditional fuels. Both figures count the heat that engines and power plants waste, so replacing them with electric machines needs less total energy.",
+    "catch": "The lower figure also counts wood and other traditional fuels, whose use is assumed unchanged since 2015. Both figures count all the energy in the fuel, including heat that engines and power plants waste, so electric machines need less energy for the same work.",
     "checkedBy": "data",
     "sources": [
       {
@@ -537,11 +553,11 @@
     "id": "fossil-trend",
     "chapter": 3,
     "role": "entrance",
-    "claim": "The world uses more fossil fuel than ever, yet its share of energy is slowly shrinking.",
+    "claim": "The world uses more fossil fuel than ever, while the fossil share of its energy has fallen.",
     "value": "Use up 11%, share 89% to 86%",
     "year": "2015 to 2025",
     "region": "World",
-    "catch": "So far, low-carbon energy is mostly being added on top of fossil fuels, not replacing them. Yearly CO2 from fossil fuels and industry rose about 10% over the same ten years.",
+    "catch": "Over the ten years, fossil fuel use grew by about 14,100 TWh and all other energy by about 7,100 TWh. Yearly CO2 from fossil fuels and industry rose by about 10%.",
     "checkedBy": "data",
     "sources": [
       {
@@ -567,7 +583,7 @@
     "value": "Just over 70% from gas, most of the rest from coal",
     "year": "2021 report",
     "region": "World",
-    "catch": "Alternatives: scaling up. It can be made with clean electricity, but at a higher cost today.",
+    "catch": "Alternatives: scaling up. The IEA said in 2021 that low-emission methods cost 10% to 100% more per tonne, and that plants planned by 2030 equalled 3% of 2020 capacity.",
     "checkedBy": "page",
     "sources": [
       {
@@ -575,7 +591,7 @@
         "url": "https://www.iea.org/reports/ammonia-technology-roadmap/executive-summary"
       }
     ],
-    "checked": "2026-12-21"
+    "checked": "2026-12-22"
   },
   {
     "id": "steel-coal",
@@ -585,7 +601,7 @@
     "value": "70% coal route, 29% electric",
     "year": "2024",
     "region": "World",
-    "catch": "Recycled steel already uses electric furnaces. Making new steel from iron ore without coal has only just begun.",
+    "catch": "Electric furnaces mostly melt scrap steel. In the other route, coal supplies about 89% of the energy.",
     "checkedBy": "page",
     "sources": [
       {
@@ -607,7 +623,7 @@
     "value": "About half of its emissions come from heating limestone itself",
     "year": "Estimates from 2018 to 2025",
     "region": "World",
-    "catch": "Alternatives: still hard. New recipes and carbon capture can help but are not yet common.",
+    "catch": "Alternatives: still hard. The two sources put the limestone share at about 50% and 53%, and the share from burning fuel at 35% to 40%.",
     "checkedBy": "page",
     "sources": [
       {
@@ -619,7 +635,7 @@
         "url": "https://www.irena.org/Decarbonising-hard-to-abate-sectors-with-renewables-Enablers-and-recommendations/Industry-sector/Cement"
       }
     ],
-    "checked": "2026-12-21"
+    "checked": "2026-12-22"
   },
   {
     "id": "plastics-oil",
@@ -629,7 +645,7 @@
     "value": "About 12%, and growing",
     "year": "2017",
     "region": "World",
-    "catch": "Oil used as raw material is not burned right away, but plastic waste is a problem of its own: about a fifth of it is not collected or stored properly.",
+    "catch": "The figure covers oil used as raw material for all chemicals, not plastics alone. In 2019, about 22% of plastic waste was not collected or stored properly, 49% went to landfill, 19% was burned and 9% was recycled.",
     "checkedBy": "page",
     "sources": [
       {
@@ -651,7 +667,7 @@
     "value": "About 2.9 million deaths a year; 2.1 billion people cook this way",
     "year": "2021 estimate",
     "region": "World",
-    "catch": "Like all air pollution deaths, these are modelled, not counted. A large trial that gave families gas stoves found cleaner cooking but no clear gain in babies' weight or pneumonia. Bottled gas is a fossil fuel; electric cooking works too.",
+    "catch": "These deaths are modelled, not counted. In a trial of 3,200 pregnant women in four countries, those given gas stoves breathed about two-thirds less fine smoke, and their babies' birth weight and rate of severe pneumonia did not differ significantly. Bottled gas is a fossil fuel; the WHO also counts electricity as clean cooking.",
     "checkedBy": "page",
     "sources": [
       {
@@ -667,7 +683,7 @@
         "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa2305681"
       }
     ],
-    "checked": "2026-12-21"
+    "checked": "2026-12-22"
   },
   {
     "id": "hospital",
@@ -677,7 +693,7 @@
     "value": "Few substitutes, a 2011 study found",
     "year": "2011",
     "region": "Mainly United States",
-    "catch": "The study is old, and electric ambulances have arrived since. We found no reliable figure for how much oil hospitals use. A 2019 estimate put health care at about 4.4% of the world's emissions.",
+    "catch": "The study dates from 2011 and looks mainly at the United States. We found no reliable figure for how much oil health care uses. A 2019 report estimated that health care causes 4.4% of the world's emissions.",
     "checkedBy": "page",
     "sources": [
       {
@@ -686,7 +702,11 @@
       },
       {
         "name": "Health Care Without Harm and Arup 2019: health care's climate footprint",
-        "url": "https://noharm-global.org/documents/health-care-climate-footprint-report"
+        "url": "https://global.noharm.org/documents/health-care-climate-footprint-report"
+      },
+      {
+        "name": "Arup: summary of the report",
+        "url": "https://www.arup.com/insights/healthcares-climate-footprint/"
       }
     ],
     "checked": "2026-12-22"
@@ -695,11 +715,11 @@
     "id": "air-pollution",
     "chapter": 4,
     "role": "town model",
-    "claim": "Smoke from burning coal, oil and gas shortens millions of lives a year, though estimates of how many differ widely.",
+    "claim": "Smoke from burning coal, oil and gas is linked to between 1 and 9 million early deaths a year, depending on the study.",
     "value": "About 1 to 9 million deaths a year",
     "year": "Studies of 2017 to 2019",
     "region": "World",
-    "catch": "No one counts these deaths directly. Scientists model them from pollution levels and health studies, and small changes in method move the answer a lot. One of the newer studies puts it at 5.1 million.",
+    "catch": "These deaths are modelled from pollution levels and health studies, not counted. Three studies put them at 1.05 million (for 2017), 5.1 million (for 2019) and 8.7 million (for 2018). The uncertainty range of the highest estimate runs from below zero to 14 million.",
     "checkedBy": "page",
     "sources": [
       {
@@ -729,7 +749,7 @@
     "value": "37% (20.5-76.3% across countries)",
     "year": "1991 to 2018",
     "region": "732 locations in 43 countries",
-    "catch": "The study leaves out large parts of the world and covers heat only. Cold is still linked to about nine times more deaths than heat.",
+    "catch": "The study covers 732 places in 43 countries, not the whole world, and counts heat deaths in the warm season. A separate study links about nine times as many deaths to cold as to heat.",
     "checkedBy": "page",
     "sources": [
       {
@@ -751,25 +771,29 @@
     "value": "75% fewer deaths per hot day",
     "year": "20th century, mostly after 1960",
     "region": "United States",
-    "catch": "Air conditioning needs plentiful, affordable electricity, and many people in hot countries still go without. It also adds to emissions while the electricity comes from fossil fuels.",
+    "catch": "This is one study of the United States. Almost all of the fall came after 1960, as home air conditioning spread. Air conditioning runs on electricity, and 57% of the world's electricity came from fossil fuels in 2025.",
     "checkedBy": "page",
     "sources": [
       {
         "name": "Barreca et al. 2016, Journal of Political Economy",
         "url": "https://econpapers.repec.org/RePEc:ucp:jpolec:doi:10.1086/684582"
+      },
+      {
+        "name": "Our World in Data: low-carbon electricity",
+        "url": "https://ourworldindata.org/grapher/share-electricity-low-carbon"
       }
     ],
-    "checked": "2026-12-21"
+    "checked": "2026-12-22"
   },
   {
     "id": "richer-future",
     "chapter": 2,
     "role": "exhibit",
-    "claim": "By Bjorn Lomborg's estimate, the average person in 2100 earns over four times as much as today in a middle-of-the-road future, even after climate damage.",
+    "claim": "By Bjorn Lomborg's estimate, the average person in 2100 earns over four times as much as today in a middle-of-the-road future, after his estimate of climate damage.",
     "value": "4.3 times today's income, instead of 4.5 times without climate damage",
     "year": "Projection for 2100",
     "region": "World",
-    "catch": "This is one economist's projection, not a measurement. It uses one of the lowest damage figures in the research, about 3.6% of GDP. A 2026 study in a leading economics journal puts the loss at over 20% for 1°C of warming. Other estimates fall in between. Before damage, the scenarios he uses range from 1.7 to 10.4 times. Poor, hot countries lose more than the average.",
+    "catch": "This is one economist's projection, not a measurement. It assumes climate damage of 3.6% of world output in 2100. Other studies estimate more: about 23% of average income by 2100 in a 2015 study, and over 20% of output for each 1°C of warming in a 2026 study. Before damage, the scenarios he uses range from 1.7 to 10.4 times today's income.",
     "checkedBy": "page",
     "sources": [
       {
@@ -781,8 +805,8 @@
         "url": "https://doi.org/10.1093/qje/qjag011"
       },
       {
-        "name": "Hänsel et al. 2020, Nature Climate Change",
-        "url": "https://eprints.whiterose.ac.uk/id/eprint/161435"
+        "name": "Burke, Hsiang and Miguel 2015, Nature",
+        "url": "https://www.nature.com/articles/nature15725"
       }
     ],
     "checked": "2026-12-22"
@@ -795,7 +819,7 @@
     "value": "About 4.6 million from cold, 0.5 million from heat each year",
     "year": "2000 to 2019",
     "region": "World, modelled from 43 countries",
-    "catch": "Cold here means any day cooler than the local ideal, so most of these deaths come in mild cold, not cold snaps. From 2000 to 2019 the share of deaths linked to cold fell by more than the share linked to heat rose. Further warming can change that balance, and it differs by region. Data are thin for Africa and South Asia.",
+    "catch": "Cold here means any temperature below the local level at which the fewest people die, including mild cold. The figures are modelled from records in 750 places. From 2000-03 to 2016-19, the share of deaths linked to cold fell by 0.51 percentage points and the share linked to heat rose by 0.21.",
     "checkedBy": "page",
     "sources": [
       {
@@ -809,11 +833,11 @@
     "id": "best-investments",
     "chapter": 4,
     "role": "ending",
-    "claim": "Twelve cost-effective policies for poorer countries could save 4.2 million lives a year for $41 billion a year.",
+    "claim": "One estimate finds that twelve policies for poorer countries could save 4.2 million lives a year at a cost of $41 billion a year.",
     "value": "About $52 of benefit for every $1 spent",
     "year": "2023 estimate",
     "region": "Low- and lower-middle-income countries",
-    "catch": "Lomborg runs the group that produced this estimate, and it assumes the policies work as well at full scale. These are health, food and education policies, not climate ones. The world can do both.",
+    "catch": "The estimate comes from the Copenhagen Consensus Center, which its author, Bjorn Lomborg, directs. The lives saved come from six of the twelve policies. The policies cover health, education, farm research, trade and others, not climate.",
     "checkedBy": "page",
     "sources": [
       {
@@ -831,7 +855,7 @@
     "value": "73% to 92%",
     "year": "1998 to 2024",
     "region": "World",
-    "catch": "About 655 million people still have none, and roughly 2 billion cook with smoky fuels. They need more energy, and the best source depends on the place and the cost. A connection alone does little if people cannot afford to use it.",
+    "catch": "About 655 million people had no electricity in 2024, and about 2 billion cooked without clean fuels. Access here means a basic supply, enough for lights and a phone or radio for four hours a day. In a trial in Kenya, homes given cheaper grid connections used little power and showed no gain in spending, health or test scores in the short run.",
     "checkedBy": "data",
     "sources": [
       {
@@ -853,11 +877,11 @@
     "id": "lockdown-emissions",
     "chapter": 4,
     "role": "town model",
-    "claim": "Even the 2020 lockdowns cut the world's CO2 emissions from fossil fuels and industry by only about 5%.",
+    "claim": "The 2020 lockdowns cut the world's CO2 emissions from fossil fuels and industry by about 5%.",
     "value": "-5.3%, and back near the old level a year later",
     "year": "2019 to 2020",
     "region": "World",
-    "catch": "People stayed home, but the power plants, factories and vehicles stayed the same. Replacing the equipment works differently from asking people to stop using it.",
+    "catch": "The figure is for the whole of 2020. In 2021, emissions were 0.5% below their 2019 level. By 2025 they were 5% above it.",
     "checkedBy": "data",
     "sources": [
       {
@@ -875,7 +899,7 @@
     "value": "Middle estimate: 3.7%",
     "year": "2013 study, projecting 2050",
     "region": "European Union",
-    "catch": "The study predates much of the fall in solar and battery costs, and assumes Europe acts mostly alone. In one of its models, a global carbon market cut the cost from 10% to 2.8%. Clumsy policy could push costs higher, as a 2009 study of EU policy found. Newer EU estimates put the cost of deeper cuts at under 1% of the economy in 2040. Avoided climate damage is not counted.",
+    "catch": "The six models date from 2013, before much of the fall in solar and battery costs, and assume the rest of the world does less. In the costliest model, a global carbon market cut the loss from 10% to 2.8%. A 2009 study estimated that inefficient policy at least doubled the cost of the EU's 2020 target. Avoided climate damage is not counted.",
     "checkedBy": "page",
     "sources": [
       {
@@ -885,10 +909,6 @@
       {
         "name": "Böhringer, Rutherford and Tol 2009, on inefficient policy",
         "url": "https://www.esri.ie/system/files/media/file-uploads/2015-07/WP325.pdf"
-      },
-      {
-        "name": "European Commission 2024: impact assessment for the 2040 target",
-        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52024SC0063"
       }
     ],
     "checked": "2026-12-22"

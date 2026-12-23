@@ -47,6 +47,6 @@ export function offOf(town, off) {
   if (stops.length) lines.push(`Stops: ${list(stops)}.`); if (part.length) lines.push(`Works less well: ${list(part)}.`); if (keeps.length) lines.push(`Keeps going: ${list(keeps)}.`);
   lines.push(`Income falls from ${money(town.income)} to ${money(off.income)}, and people live to ${Math.round(off.life)} instead of ${Math.round(town.life)}.`);
   lines.push(`New things are harder to get too. Most plastic starts as oil or gas, and most steel is made with coal. ${off.materials ? `With power, about ${off.materials}% of today’s new plastic and steel could still be made.` : 'The rest needs electricity, which has also stopped.'}`);
-  lines.push('This is a switch-off with nothing ready to replace it. It shows how much work these fuels do today, and why replacements need to come first.');
+  lines.push('This is a switch-off with nothing ready to replace it. It shows how much work these fuels do today.');
   return { title: off.power ? 'The lights stay on, but much else stops.' : cap(town.power ? 'the lights go out, and much of the town stops.' : 'some of what you built stops.'), lines };
 }

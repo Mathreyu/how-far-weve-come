@@ -14,7 +14,7 @@ export const GUESSES = [
     min: -100, max: 100, step: 1, start: 0, answer: -26, near: 8, better: -1, show: (v) => (v ? `${v > 0 ? '+' : '−'}${Math.abs(v)}%` : '0%'), startsAt: '0: no change' },
   { factId: 'worst-case', source: 'Estimate', name: 'Warming', question: 'Scientists’ old highest scenario had the world about 4.7°C warmer by 2100. What does the new highest one say?',
     min: 2, max: 7, step: 0.1, start: 4.7, answer: 3.3, near: 0.3, better: -1, show: (v) => `${v.toFixed(1)}°C`, startsAt: 'Before: about 4.7°C' },
-  { factId: 'richer-future', source: 'Estimate', name: 'Incomes', question: 'Say the average person earns $100 today. In one economist’s middle-of-the-road projection, what do they earn in 2100, using a low estimate of climate damage?',
+  { factId: 'richer-future', source: 'Estimate', name: 'Incomes', question: 'Say the average person earns $100 today. In one economist’s middle-of-the-road projection, what do they earn in 2100, after his estimate of climate damage?',
     min: 0, max: 1000, step: 10, start: 100, answer: 430, near: 60, better: 1, show: money, startsAt: 'Today: $100' },
   { factId: 'sea-level', name: 'Sea level', question: 'From 1993 to 2002 the sea rose by about 2.1 mm a year. How fast did it rise from 2016 to 2025?',
     min: 0, max: 8, step: 0.1, start: 2.1, answer: 4.1, near: 0.4, better: -1, show: (v) => `${v.toFixed(1)} mm a year`, startsAt: '1993 to 2002: 2.1 mm a year' },

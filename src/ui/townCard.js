@@ -30,7 +30,7 @@ function costTable() {
   for (const b of BUILDS) { const tr = el('tr'); tr.append(el('th', '', b.name, { scope: 'row' }), el('td', '', String(b.cost)), el('td', '', `${b.energy} MWh`), el('td', '', b.gives)); body.append(tr); }
   return table;
 }
-const rulesParts = (tag) => [el('p', '', 'You have 50 years and a few coins every 10 years. The effects come from real studies where we found them. The village is an illustration, not a forecast.'), el('p', '', METER_KEY), el(tag, '', 'What you can build'), costTable(), el(tag, '', 'Measured'), ruleList('measured'), el(tag, '', 'Our judgement'), ruleList('judgement')];
+const rulesParts = (tag) => [el('p', '', 'You have 50 years and a few coins every 10 years. Effects listed under Measured come from studies. The rest are our own judgement. The village is an illustration, not a forecast.'), el('p', '', METER_KEY), el(tag, '', 'What you can build'), costTable(), el(tag, '', 'Measured'), ruleList('measured'), el(tag, '', 'Our judgement'), ruleList('judgement')];
 
 /** The village at the start, after 50 years and, when given, switched off. */
 function compareTable(end, off = null) {
@@ -122,7 +122,7 @@ export function createTownPlay({ meters, dialog, facts = [], onShow = () => {}, 
   function finish() {
     phase = 'end'; const t = town(); show(still(t)); const end = endingOf(t); const box = el('div', 'ending'); const title = el('h2', 'claim', end.title, { tabIndex: -1 });
     const row = el('div', 'guess-row'); if (Object.values(switchOff(t).state).some((s) => s !== 'keeps')) row.append(button('What if we switched it all off?', 'main', turnOff)); row.append(button('Build another town', '', again));
-    const trap = el('p', 'catch', 'This is a good run: no wars, no epidemics and no debt. Few real places have grown this fast.'); trap.prepend(el('b', '', 'The catch '));
+    const trap = el('p', 'catch', 'The town has no wars, epidemics or debt. From 1972 to 2022, the fastest low-energy country in the data, Bangladesh, grew its energy use about 15 times, and the typical one about 4 times.'); trap.prepend(el('b', '', 'The catch '));
     box.append(title, compareTable(t), row, lookBack(), ...end.lines.map((text) => el('p', '', text)), trap, facts_(), last()); swap(box, title);
   }
   function turnOff() {

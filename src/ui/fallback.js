@@ -1,6 +1,8 @@
 import { factCard } from './factCard.js';
 import { removalFor } from '../data/removals.js';
 import { key, swapList } from './swapCard.js';
+import { BETWEEN } from '../data/between.js';
+import { betweenParts } from './betweenCard.js';
 import { guessFor } from '../data/guesses.js';
 import { townText } from './townCard.js';
 import { GAUGES, labelFor, mixParts, mixTitle } from './timeline.js';
@@ -12,7 +14,7 @@ export function renderFallback(root, facts, { eras = [], fair = null, made = nul
   const page = el('div', 'text-version');
   const first = el('h2', 'chapter', 'How we got here'); first.id = 'chapter-1'; first.tabIndex = -1;
   page.append(el('p', '', notice || 'The whole walk as a page you can read.'), first);
-  for (const era of eras) {
+  for (const [i, era] of eras.entries()) {
     const section = el('section', 'era-text');
     section.append(el('h3', '', era.title), el('p', '', era.hint));
     if (era.still) section.append(Object.assign(el('img', 'still'), { src: era.still, alt: era.alt, loading: 'lazy' }));
@@ -22,6 +24,7 @@ export function renderFallback(root, facts, { eras = [], fair = null, made = nul
     section.append(list);
     for (const id of era.factIds) section.append(factCard(facts.find((f) => f.id === id), 'h4'));
     page.append(section);
+    if (BETWEEN[i] && i < eras.length - 1) { const gap = el('section', 'era-text between-text'); gap.append(el('h3', '', BETWEEN[i].title), ...betweenParts(BETWEEN[i], facts, 'h4')); page.append(gap); }
   }
   if (fair) {
     const section = el('section', 'era-text');

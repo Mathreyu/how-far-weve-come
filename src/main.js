@@ -22,6 +22,8 @@ import stillTown from './art/town.webp';
 import { answerCard, questionCard, summaryCard } from './ui/guessCard.js';
 import { entranceCard, key as readyKey, swapCard, swapSummary } from './ui/swapCard.js';
 import { createTownPlay } from './ui/townCard.js';
+import { openBetween } from './ui/betweenCard.js';
+import { betweenFor } from './data/between.js';
 import { createSeen, createTally } from './ui/tally.js';
 import { createOverlay } from './ui/overlay.js';
 import { renderFallback } from './ui/fallback.js';
@@ -117,14 +119,17 @@ if (!first) {
   /** Fades out, swaps the scene, fades in. way: 1 enters from the start, -1 from the end. */
   async function travel(to, way) {
     if (busy || lost) return;
-    busy = true; target = null; veil.textContent = PLACES[to].title; veil.classList.add('on'); await wait(FADE);
+    const stretch = document.body.classList.contains('reading') ? undefined : betweenFor(index, to); // the page about the years in between
+    busy = true; target = null; veil.textContent = stretch ? '' : PLACES[to].title; veil.classList.add('on'); await wait(FADE);
     // if an era cannot be built, the visitor gets the text version, never a dark screen
     let next; try { next = PLACES[to].create(); } catch (error) { console.error(error); }
     if (!next) { veil.classList.remove('on'); busy = false; return showText('This part of the walk did not load, so here is the same walk to read.'); }
     place.dispose(); index = to; place = next;
     state = way > 0 ? { x: place.start, facing: 1 } : { x: place.bounds.max - 1, facing: -1 }; camX = state.x - aside;
     history.replaceState(null, '', index ? `#${PLACES[index].id}` : location.pathname + location.search);
-    arrive(); draw(0); await wait(FADE); veil.classList.remove('on'); busy = false;
+    arrive(); draw(0);
+    if (stretch) { await openBetween($('between'), stretch, PLACES[to].title, facts); veil.textContent = PLACES[to].title; }
+    await wait(FADE); veil.classList.remove('on'); busy = false;
     // the card that held the focus is gone: put it on the title, not nowhere
     if (!document.activeElement || document.activeElement === document.body) $('era').focus({ preventScroll: true });
   }

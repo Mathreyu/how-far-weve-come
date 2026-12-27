@@ -190,3 +190,17 @@ button.main { background: var(--amber); color: var(--ink); box-shadow: none; } b
 @media (max-height: 480px) and (min-width: 641px) { body:not(.reading) header h1 { font-size: 23px; line-height: .9; white-space: normal; } #toggle, #chapters { font-size: 16px; padding: 0 9px; } }
 @media (max-height: 480px) and (min-width: 641px) and (max-width: 720px) { body:not(.reading) header h1 { font-size: 19px; } body:not(.reading) header { left: calc(46vw + var(--gap) + 12px); right: 10px; gap: 6px; } }
 @media (min-width: 641px) and (max-width: 900px) { .made:not(.reading) h1 { white-space: normal; } }
+/* The page between two eras */
+#between { width: min(1080px, calc(100vw - 32px)); padding-bottom: 0; } #between::backdrop { background: var(--ink); } #between h2:focus { outline: none; }
+.between-parts { display: grid; gap: 8px 32px; } .between-figures > * { margin: 0 0 16px; }
+@media (min-width: 780px) { .between-parts { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+.between-facts .fact { padding: 14px 0; border-top: 3px solid var(--edge); font-size: 16px; } .between-facts .claim { font-size: 20px; line-height: 1.2; text-wrap: pretty; } .between-facts .figure strong { font-size: 20px; } .between-facts .sources, .between-figures .sources { font-size: 14px; }
+@media (min-width: 780px) { #between .between-facts .fact:first-child { padding-top: 0; border-top: 0; } }
+#between .guess-row { position: sticky; bottom: 0; margin: 0; padding: 12px 0 clamp(14px, 3vw, 22px); background: var(--ink); box-shadow: 0 -3px 0 var(--edge); }
+.income figcaption { font-size: 15px; margin-bottom: 8px; } .income { --w: 12px; } .bars { position: relative; height: 110px; border-bottom: 3px solid var(--ring); }
+.bars i { position: absolute; bottom: 0; left: calc(var(--at) * (100% - var(--w))); width: var(--w); height: calc(var(--high) * 100%); background: var(--ring); } .bars .on { background: var(--amber); }
+.bar-years { position: relative; height: 22px; font-size: 14px; } .bar-years span { position: absolute; left: calc(var(--at) * (100% - var(--w)) + var(--w) / 2); transform: translateX(-50%); } .bar-years span:first-child { left: 0; transform: none; } .bar-years span:last-child { left: auto; right: 0; transform: none; } .bar-years .on { color: var(--amber); font-weight: 700; }
+.then-now { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.3; } .then-now th, .then-now td { padding: 6px 10px 6px 0; text-align: left; vertical-align: top; font-weight: 400; } .then-now td { font-weight: 700; } .then-now td:last-child { color: var(--amber); padding-right: 0; } .then-now tbody tr { border-top: 2px solid var(--edge); } .then-now small { font-size: 13px; font-weight: 400; white-space: nowrap; color: var(--white); }
+.between-text .between-figures { margin-top: 16px; }
+@media (max-width: 400px) { .income { --w: 8px; } }
+@media (max-height: 480px) { #between { padding-top: 12px; max-height: calc(100dvh - 20px); } #between h2 { font-size: 26px; margin-bottom: 8px; } #between .guess-row { padding: 6px 0; } #between .bars { height: 70px; } }

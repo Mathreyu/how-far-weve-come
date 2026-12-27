@@ -79,6 +79,90 @@ Generated from `src/data/facts.json`. Edit that file, then run `npm run facts`.
 - **Checked:** data
 - **Sources:** [Our World in Data: energy use and income](https://ourworldindata.org/grapher/energy-use-per-person-vs-gdp-per-capita)
 
+### Average income per person doubled, after three centuries in which it grew by less than a fifth.
+- **Figure:** $1,130 to $2,270 (1820 to 1900; World)
+- **The catch:** Income tripled in the United States, Canada, Australia and New Zealand as a group, and doubled in Western Europe. It rose by 19% in East Asia and by 9% in South and South-East Asia. Early figures are rough estimates.
+- **Use:** between eras
+- **Checked:** data
+- **Sources:** [Maddison Project 2023 (Our World in Data)](https://ourworldindata.org/grapher/gdp-per-capita-maddison-project-database); [Our World in Data: income per person over the long run](https://ourworldindata.org/grapher/global-average-gdp-per-capita-over-the-long-run)
+
+### India made about a quarter of the world’s industrial output in 1750 and about 2% in 1900.
+- **Figure:** 25% to 2% (1750 to 1900; India)
+- **The catch:** A share also falls when output grows elsewhere. The study weighs causes inside India, such as the end of the Mughal empire, against competition from European factories. It also notes large transfers of wealth from India to Britain before 1815.
+- **Use:** between eras
+- **Checked:** page
+- **Sources:** [Clingingsmith and Williamson, NBER working paper 10586](https://www.nber.org/papers/w10586)
+
+### The Atlantic slave trade continued into the 1860s. Nearly a third of all the Africans it carried off were taken after 1800.
+- **Figure:** About 3.9 million people (1801 to 1866; Atlantic slave trade)
+- **The catch:** This is an estimate of people put on board ships. The total from 1501 to 1866 is about 12.5 million. It does not count people born into slavery or traded on other routes.
+- **Use:** between eras
+- **Checked:** data
+- **Sources:** [SlaveVoyages: estimates of the Atlantic slave trade](https://www.slavevoyages.org/assessment/estimates)
+
+### Famines killed about 28 million people in the last three decades of the century, most of them in India and China.
+- **Figure:** About 28 million deaths (1870 to 1899; World)
+- **The catch:** Death tolls are uncertain, and only famines thought to have killed 100,000 people or more are counted. The data give drought and other adverse weather as the main trigger for 92% of these deaths. Only one main trigger is listed for each famine.
+- **Use:** between eras
+- **Checked:** data
+- **Sources:** [World Peace Foundation (Our World in Data)](https://ourworldindata.org/grapher/deaths-from-famines-by-country-and-decade); [Our World in Data: famine deaths by main trigger](https://ourworldindata.org/grapher/deaths-from-famines-by-main-trigger-and-decade)
+
+### Average income per person rose between the two world wars, but was slightly lower in 1950 than in 1940.
+- **Figure:** $2,490, $3,410, then $3,360 (1920, 1940 and 1950; World)
+- **The catch:** In the Great Depression, income per person in the United States fell by a third between 1929 and 1933. World trade fell from 29% of output in 1913 to 10% in 1932. At least 28 million soldiers died in the two world wars; that count leaves out civilians.
+- **Use:** between eras
+- **Checked:** data
+- **Sources:** [Maddison Project 2023 (Our World in Data)](https://ourworldindata.org/grapher/gdp-per-capita-maddison-project-database); [Klasing and Milionis 2014 (Our World in Data)](https://ourworldindata.org/grapher/globalization-over-5-centuries); [Our World in Data: war and peace](https://ourworldindata.org/war-and-peace)
+
+### In India, life expectancy rose by about 18 years in the first half of the century, while income per person barely changed.
+- **Figure:** 23 to 41 years (1901 to 1950; India)
+- **The catch:** The two figures come from different sources, and about 3 million people died in famine in the 1940s. A study of over 100 countries also found health improving between 1914 and 1950 while growth slowed. It credits knowledge of germs and public services.
+- **Use:** between eras
+- **Checked:** data
+- **Sources:** [Our World in Data: life expectancy](https://ourworldindata.org/grapher/life-expectancy); [Maddison Project 2023 (Our World in Data)](https://ourworldindata.org/grapher/gdp-per-capita-maddison-project-database); [Prados de la Escosura, Economic History Society](https://ehs.org.uk/augmented-human-development-in-the-age-of-globalisation/); [World Peace Foundation (Our World in Data)](https://ourworldindata.org/grapher/deaths-from-famines-by-country-and-decade)
+
+### From 1950 to 1970, average income per person grew by 78%, or 2.9% a year. Since 1970 it has grown by 2.0% a year.
+- **Figure:** $3,360 to $5,970 (1950 to 1970; World)
+- **The catch:** The share of people in extreme poverty fell from 53% to 45%. The number rose from 1.34 billion to 1.64 billion, because the population grew faster. Yearly carbon dioxide emissions rose about two and a half times.
+- **Use:** between eras
+- **Checked:** data
+- **Sources:** [Maddison Project 2023 (Our World in Data)](https://ourworldindata.org/grapher/gdp-per-capita-maddison-project-database); [Our World in Data: extreme poverty, cost of basic needs](https://ourworldindata.org/grapher/share-of-population-living-in-extreme-poverty-cost-of-basic-needs); [Our World in Data: annual CO₂ emissions](https://ourworldindata.org/grapher/annual-co2-emissions-per-country)
+
+### A famine in China killed about 36 million people. It is the largest in records that begin in 1870.
+- **Figure:** About 36 million deaths (1958 to 1962; China)
+- **The catch:** Estimates vary, and one historian puts the toll at 45 million. The data list government policy as the main trigger. World life expectancy fell by almost four years between 1958 and 1960, then recovered by 1962.
+- **Use:** between eras
+- **Checked:** data
+- **Sources:** [World Peace Foundation (Our World in Data)](https://ourworldindata.org/famines); [Our World in Data: life expectancy](https://ourworldindata.org/grapher/life-expectancy)
+
+### Average income per person grew about sevenfold in East Asia and fivefold in South and South-East Asia.
+- **Figure:** 7.2 times and 5.4 times (1970 to 2022; Asia)
+- **The catch:** In Western Europe it grew 2.6 times over the same years. The number of people in extreme poverty in these two parts of Asia fell from about 1.28 billion in 1970 to 334 million in 2018. The data do not show how much came from trade, policy, schooling or technology.
+- **Use:** between eras
+- **Checked:** data
+- **Sources:** [Maddison Project 2023 (Our World in Data)](https://ourworldindata.org/grapher/gdp-per-capita-maddison-project-database); [Our World in Data: extreme poverty, cost of basic needs](https://ourworldindata.org/grapher/share-of-population-living-in-extreme-poverty-cost-of-basic-needs)
+
+### In sub-Saharan Africa, average income per person was about the same in 2000 as in 1970. It has risen by about 70% since.
+- **Figure:** $1,970, $2,010, then $3,440 (1970, 2000 and 2022; Sub-Saharan Africa)
+- **The catch:** About 45% of people there lived on less than $3 a day in 2024, compared with 10% worldwide. The average hides large differences between countries.
+- **Use:** between eras
+- **Checked:** data
+- **Sources:** [Maddison Project 2023 (Our World in Data)](https://ourworldindata.org/grapher/gdp-per-capita-maddison-project-database); [World Bank: poverty at $3 a day](https://data.worldbank.org/indicator/SI.POV.DDAY?locations=ZG-1W)
+
+### Income inequality between the world’s people fell after 2000, the first long fall in estimates that begin in 1820.
+- **Figure:** 70 to 60 on a 100-point scale (About 2000 to 2018; World)
+- **The catch:** On this scale, the Gini index, 0 means everyone has the same income. Other studies put the fall at 4 to 10 points. Inequality rose inside many large countries, including the United States, China and India. The average gap in dollars also grew, by 47% in three decades.
+- **Use:** between eras
+- **Checked:** page
+- **Sources:** [Milanovic 2024, World Development](https://stonecenter.gc.cuny.edu/publications/the-three-eras-of-global-inequality-1820-2020-with-the-focus-on-the-past-thirty-years-published/)
+
+### More than three-quarters of all carbon dioxide from fossil fuels and cement was released after 1970.
+- **Figure:** 77% (1971 to 2025, as a share of all since 1750; World)
+- **The catch:** Clearing forests and other land use are not counted. Emissions per person rose by about a fifth between 1970 and 2023, while the population more than doubled.
+- **Use:** between eras
+- **Checked:** data
+- **Sources:** [Our World in Data: annual CO₂ emissions](https://ourworldindata.org/grapher/annual-co2-emissions-per-country); [Our World in Data: population](https://ourworldindata.org/grapher/population)
+
 ## Chapter 2: The good news
 
 ### The world has warmed by about 1.4°C since the late 1800s, because of human activity.
@@ -287,3 +371,40 @@ Generated from `src/data/facts.json`. Edit that file, then run `npm run facts`.
 - **Use:** town model
 - **Checked:** page
 - **Sources:** [Knopf et al. 2013, Climate Change Economics](https://publications.pik-potsdam.de/pubman/item/item_18943_1/component/file_18944/6092oa.pdf); [Böhringer, Rutherford and Tol 2009, on inefficient policy](https://www.esri.ie/system/files/media/file-uploads/2015-07/WP325.pdf)
+
+## World figures between the eras
+
+Income is economic output per person, in 2011 dollars adjusted for prices. Figures before 1950 are estimates. Sources: [income](https://ourworldindata.org/grapher/gdp-per-capita-maddison-project-database), [life expectancy](https://ourworldindata.org/grapher/life-expectancy), [child deaths](https://ourworldindata.org/grapher/global-child-mortality-timeseries), [poverty](https://ourworldindata.org/grapher/share-of-population-living-in-extreme-poverty-cost-of-basic-needs), [carbon dioxide](https://ourworldindata.org/grapher/annual-co2-emissions-per-country).
+
+### 1800 to 1900
+
+| World | 1800 | 1900 |
+|---|---|---|
+| Income per person | $1,130 (1820) | $2,270 |
+| Life expectancy | 28.5 years | 32 years |
+| Children who died before age five | 43% | 41% |
+| Share in extreme poverty | 76% (1820) | 60% |
+| Number in extreme poverty | 757 million (1820) | 916 million |
+| Carbon dioxide, billion tonnes a year | 0.03 | 2 |
+
+### 1900 to 1970
+
+| World | 1900 | 1970 |
+|---|---|---|
+| Income per person | $2,270 | $5,970 |
+| Life expectancy | 32 years | 56.3 years |
+| Children who died before age five | 41% | 14% |
+| Share in extreme poverty | 60% | 45% |
+| Number in extreme poverty | 916 million | 1.64 billion |
+| Carbon dioxide, billion tonnes a year | 2 | 14.7 |
+
+### 1970 to today
+
+| World | 1970 | Latest |
+|---|---|---|
+| Income per person | $5,970 | $16,680 (2022) |
+| Life expectancy | 56.3 years | 73.2 years (2023) |
+| Children who died before age five | 14% | 3.7% (2024) |
+| Share in extreme poverty | 45% | 10% (2018) |
+| Number in extreme poverty | 1.64 billion | 784 million (2018) |
+| Carbon dioxide, billion tonnes a year | 14.7 | 39 (2025) |

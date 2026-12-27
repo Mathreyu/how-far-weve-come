@@ -4,7 +4,7 @@
 
 A pixel-art walk through energy, progress and climate. Every fact comes with its sources and a catch.
 
-- **Chapter 1, How we got here:** 1800, 1900, 1970 and today.
+- **Chapter 1, How we got here:** 1800, 1900, 1970 and today. Between them, a page shows how income, health, poverty and emissions changed in those years.
 - **Chapter 2, The good news:** seven exhibits where you guess first, then see the data. Five show measured progress, one is an economist's projection, and the last shows a trend that is still getting worse.
 - **Chapter 3, What it's made of:** take fossil fuels away from a farm, steelworks, building site, kitchen, pantry and hospital, then see how ready the replacements are. Nobody plans to do this overnight; it is a test of what fossil fuels do today.
 

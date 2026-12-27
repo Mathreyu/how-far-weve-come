@@ -147,7 +147,7 @@ Generated from `src/data/facts.json`. Edit that file, then run `npm run facts`.
 - **The catch:** About 45% of people there lived on less than $3 a day in 2024, compared with 10% worldwide. The average hides large differences between countries.
 - **Use:** between eras
 - **Checked:** data
-- **Sources:** [Maddison Project 2023 (Our World in Data)](https://ourworldindata.org/grapher/gdp-per-capita-maddison-project-database); [World Bank: poverty at $3 a day](https://data.worldbank.org/indicator/SI.POV.DDAY?locations=ZG-1W)
+- **Sources:** [Maddison Project 2023 (Our World in Data)](https://ourworldindata.org/grapher/gdp-per-capita-maddison-project-database); [World Bank: poverty at $3 a day](https://data.worldbank.org/indicator/SI.POV.DDAY)
 
 ### Income inequality between the world’s people fell after 2000, the first long fall in estimates that begin in 1820.
 - **Figure:** 70 to 60 on a 100-point scale (About 2000 to 2018; World)

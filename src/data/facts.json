@@ -446,7 +446,7 @@
       },
       {
         "name": "World Bank: poverty at $3 a day",
-        "url": "https://data.worldbank.org/indicator/SI.POV.DDAY?locations=ZG-1W"
+        "url": "https://data.worldbank.org/indicator/SI.POV.DDAY"
       }
     ],
     "checked": "2026-12-26"

@@ -23,3 +23,7 @@ test('the quiz is not only good news, and estimates are labelled', async () => {
   expect(GUESSES.some((q) => verdict(q, q.start) === 'worse')).toBe(true); // at least one trend runs the wrong way
   expect(GUESSES.find((q) => q.factId === 'richer-future').source).toBe('Estimate');
 });
+test('numbers never use the pixel font, whose 5 looks like an 8', () => {
+  const css = readFileSync('src/style.css', 'utf8'); const digits = css.match(/@font-face \{[^}]*'Digits'[^}]*\}/)?.[0] ?? '';
+  expect(digits).toContain('U+0030-0039'); expect(css.match(/(?<!'Digits', )'Pixelify Sans'/g)).toBeNull();
+});
